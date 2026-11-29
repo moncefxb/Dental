@@ -188,6 +188,36 @@
     .nova-overview .stat.unscheduled{background:linear-gradient(145deg,#fff,#f5f7f8)}
     @media(max-width:760px){.nova-overview{gap:16px}.nova-welcome{min-height:0;align-items:flex-start;flex-direction:column;gap:18px;padding:22px}.nova-welcome-date-wrap{min-width:0;width:100%;grid-template-columns:auto 1fr;align-items:center;justify-items:start}.nova-welcome-date{justify-self:end}.nova-overview-section-head{align-items:flex-start;flex-direction:column;gap:10px}.nova-overview .stats{gap:9px}.nova-overview .stat{min-height:98px;padding:15px}.nova-overview .stat strong{font-size:29px}}
     @media(prefers-reduced-motion:reduce){.nova-overview .stat{transition:none}.nova-overview .stat:hover{transform:none}}
+
+    /* Mobile: keep the welcome card content-led instead of distributing it
+       across an artificially tall flex container. */
+    @media(max-width:760px){
+      .nova-welcome{
+        display:flex!important;flex-direction:column!important;
+        justify-content:flex-start!important;align-items:stretch!important;
+        align-content:flex-start!important;gap:14px!important;
+        height:auto!important;min-height:0!important;max-height:none!important;
+      }
+      .nova-welcome-copy{flex:0 0 auto!important;width:100%!important}
+      .nova-welcome-date-wrap{
+        flex:0 0 auto!important;width:100%!important;min-height:0!important;
+        margin:0!important;justify-self:start!important;
+      }
+      .nova-welcome-date{margin:0!important}
+    }
+
+    /* Touch screens must not emulate hover as a sticky pressed state. */
+    @media(hover:none),(pointer:coarse){
+      .nova-nav button:hover{background:transparent!important;color:#d8e9e7!important;transform:none!important;box-shadow:none!important}
+      .nova-nav button:active{background:transparent!important;color:#d8e9e7!important;transform:none!important}
+      .nova-nav button.active{background:#f4f8f5!important;color:#174f53!important}
+      .nova-nav button.active .nova-nav-icon{background:var(--nova-mint)!important;color:var(--nova-teal)!important}
+      .nova-nav button,.btn,.view-btn{ -webkit-tap-highlight-color:transparent!important;tap-highlight-color:transparent!important}
+      .nova-nav button:focus:not(:focus-visible),.btn:focus:not(:focus-visible),.view-btn:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
+    }
+    @media(hover:hover) and (pointer:fine){
+      .nova-nav button:hover{background:rgba(255,255,255,.09);color:#fff;transform:translateX(-2px)}
+    }
   `;
   document.head.append(style);
 
