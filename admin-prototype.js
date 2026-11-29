@@ -50,16 +50,6 @@
     .stat span{color:var(--nova-muted);font-size:11px}
     .stat.today,.stat.pending,.stat.confirmed,.stat.unscheduled{border-top:1px solid var(--nova-line);border-inline-start:3px solid var(--nova-teal)}
     .stat.pending{border-inline-start-color:#c69a50}.stat.confirmed{border-inline-start-color:#39866c}.stat.unscheduled{border-inline-start-color:#8b9ca0}
-    .nova-overview-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}
-    .nova-card{min-width:0;padding:21px;background:#fff;border:1px solid var(--nova-line);border-radius:17px;box-shadow:0 7px 22px rgba(21,57,60,.03)}
-    .nova-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
-    .nova-card h2{margin:0;font-size:15px;color:var(--nova-ink)}
-    .nova-card-head small{color:var(--nova-muted);font-size:10px}
-    .nova-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .nova-shortcut{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid var(--nova-line);border-radius:13px;background:#fbfdfc;color:var(--nova-ink);text-align:right;font:600 12px inherit;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
-    .nova-shortcut:hover{border-color:#a9cbc5;background:#f2f8f6;transform:translateY(-1px)}
-    .nova-shortcut i{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--nova-mint);color:var(--nova-teal);font-style:normal;font-size:15px}
-    .nova-info-list{display:grid;gap:0}.nova-info-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf1ef;font-size:12px}.nova-info-row:last-child{border-bottom:0}.nova-info-row span{color:var(--nova-muted)}.nova-info-row strong{font-weight:700;color:var(--nova-ink)}
     .section-panel,.manual-form,.appointment,.record-card{background:#fff;border:1px solid var(--nova-line);border-radius:17px;box-shadow:0 7px 22px rgba(21,57,60,.03)}
     .section-panel{padding:21px;margin-top:0;margin-bottom:15px}.manual-form{padding:21px;margin:0 0 17px}.appointment{padding:19px}.patient-row{border:1px solid var(--nova-line);border-radius:13px;background:#fff}.patient-detail,.schedule-box,.notes,.report-stat{background:#f3f8f6}
     input,select,textarea{border-color:#dce7e4;background:#fff;border-radius:11px;min-height:45px}input:focus,select:focus,textarea:focus{border-color:#5c9b91;box-shadow:0 0 0 3px rgba(42,125,119,.12)}
@@ -69,7 +59,7 @@
     .footer-note{padding:18px 0;color:#9aa8a7}
     #insightsPanel,.insights-panel{display:none!important}
     .nova-mobile-caption{display:none}
-    @media(max-width:1100px){.nova-shell{grid-template-columns:210px minmax(0,1fr);gap:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.nova-overview-grid{grid-template-columns:1fr}}
+    @media(max-width:1100px){.nova-shell{grid-template-columns:210px minmax(0,1fr);gap:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
     /* The admin masthead is independent from the page content and spans the viewport. */
     .topbar{
@@ -94,7 +84,7 @@
     .nova-page-content{display:block!important;height:auto!important;min-height:0!important;align-content:start!important}
     .nova-page-content>section{height:auto!important;min-height:0!important}
     .nova-shell{align-items:start}
-    .nova-sidebar,.nova-workspace,.nova-overview,.nova-overview-grid,.nova-overview-grid>*{min-width:0}
+    .nova-sidebar,.nova-workspace,.nova-overview{min-width:0}
     .nova-toolbar{min-width:0}
     .nova-toolbar>div:first-child{min-width:0;max-width:100%}
     .nova-toolbar h1,.nova-toolbar p,.nova-toolbar .admin-eyebrow{max-width:100%;overflow-wrap:anywhere;white-space:normal}
@@ -104,19 +94,13 @@
     .nova-welcome>div:first-child{min-width:0;max-width:100%}
     .nova-welcome h2,.nova-welcome p{max-width:100%;overflow-wrap:anywhere}
     .nova-welcome-date{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-    .nova-card,.nova-card-head,.nova-shortcuts,.nova-shortcut,.nova-info-row{min-width:0;max-width:100%}
-    .nova-card-head{flex-wrap:wrap}
-    .nova-shortcut{white-space:normal;overflow-wrap:anywhere;text-align:start}
-    .nova-shortcut span{min-width:0;overflow-wrap:anywhere}
+    
     .views{width:fit-content;max-width:100%;flex-wrap:wrap}
     .view-btn{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
     .filters{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)}
     .appointment-head,.section-title,.toolbar,.view-heading{min-width:0;flex-wrap:wrap}
     .appointment-head>*,.section-title>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
     .details,.form-grid,.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    :root[dir="ltr"] .nova-nav button,:root[dir="ltr"] .nova-shortcut{text-align:left}
-    :root[dir="ltr"] .nova-info-row{gap:10px;flex-wrap:wrap}
-    :root[dir="ltr"] .nova-info-row>*{min-width:0;overflow-wrap:anywhere}
     :root[dir="ltr"] .nova-setting-card{min-width:0}
 
     @media(max-width:760px){
@@ -175,6 +159,36 @@
   const style = document.createElement('style');
   style.id = 'nova-admin-design-system';
   style.textContent = css;
+  style.textContent += `
+    /* Refined overview: focused hierarchy without shortcut or work-summary panels. */
+    .nova-overview{gap:22px}
+    .nova-welcome{min-height:190px;padding:clamp(22px,3.2vw,36px);border:1px solid rgba(255,255,255,.12);background:linear-gradient(118deg,#123f43 0%,#17666a 58%,#2a8580 100%);box-shadow:0 18px 42px rgba(20,78,79,.16)}
+    .nova-welcome-copy{position:relative;z-index:2;max-width:620px}
+    .nova-welcome small{font-size:9px;letter-spacing:.19em}
+    .nova-welcome h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.035em;line-height:1.35}
+    .nova-welcome p{font-size:13px;line-height:1.9;max-width:480px}
+    .nova-welcome-date-wrap{position:relative;z-index:2;display:grid;gap:7px;justify-items:start;padding:13px 16px;min-width:180px;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:rgba(255,255,255,.09);backdrop-filter:blur(8px)}
+    .nova-date-caption{font-size:10px;color:#c4dfd9}
+    .nova-welcome-date{padding:0;border:0;font-size:12px;font-weight:700;color:#fff}
+    .nova-welcome-orbit{position:absolute;width:290px;height:290px;left:8%;top:-195px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 58px rgba(255,255,255,.02);pointer-events:none}
+    .nova-overview-section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:2px 2px -5px}
+    .nova-overview-section-head h2{margin:4px 0 2px;font-size:18px;color:var(--nova-ink)}
+    .nova-overview-section-head p{margin:0;color:var(--nova-muted);font-size:11px}
+    .nova-section-kicker{font:800 9px Manrope,system-ui,sans-serif;letter-spacing:.16em;color:#a18451}
+    .nova-live-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--nova-line);border-radius:30px;background:var(--nova-card);color:var(--nova-muted);font-size:10px;white-space:nowrap}
+    .nova-live-pill i{width:7px;height:7px;border-radius:50%;background:#4d9b76;box-shadow:0 0 0 4px rgba(77,155,118,.12)}
+    .nova-overview .stats{gap:14px}
+    .nova-overview .stat{min-height:116px;display:flex;flex-direction:column;justify-content:center;padding:21px 22px;border-radius:18px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+    .nova-overview .stat:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(21,57,60,.075);border-color:#c9dcd5}
+    .nova-overview .stat strong{font-size:34px;font-variant-numeric:tabular-nums}
+    .nova-overview .stat span{font-size:12px;font-weight:600}
+    .nova-overview .stat.today{background:linear-gradient(145deg,#fff,#f4faf8)}
+    .nova-overview .stat.pending{background:linear-gradient(145deg,#fff,#fcf8f0)}
+    .nova-overview .stat.confirmed{background:linear-gradient(145deg,#fff,#f3faf5)}
+    .nova-overview .stat.unscheduled{background:linear-gradient(145deg,#fff,#f5f7f8)}
+    @media(max-width:760px){.nova-overview{gap:16px}.nova-welcome{min-height:0;align-items:flex-start;flex-direction:column;gap:18px;padding:22px}.nova-welcome-date-wrap{min-width:0;width:100%;grid-template-columns:auto 1fr;align-items:center;justify-items:start}.nova-welcome-date{justify-self:end}.nova-overview-section-head{align-items:flex-start;flex-direction:column;gap:10px}.nova-overview .stats{gap:9px}.nova-overview .stat{min-height:98px;padding:15px}.nova-overview .stat strong{font-size:29px}}
+    @media(prefers-reduced-motion:reduce){.nova-overview .stat{transition:none}.nova-overview .stat:hover{transform:none}}
+  `;
   document.head.append(style);
 
   const oldToolbar = dashboard.querySelector('.nova-admin-toolbar');
@@ -196,18 +210,21 @@
   const workspace = document.createElement('div'); workspace.className = 'nova-workspace';
   const overview = document.createElement('section'); overview.className = 'nova-overview'; overview.id = 'nova-overview';
   overview.innerHTML = `
-    <div class="nova-welcome"><div><small>NOVA DENTAL STUDIO / OVERVIEW</small><h2>مرحباً بك في لوحة العيادة</h2><p>نظرة سريعة على سير العمل اليومي والحجوزات.</p></div><div class="nova-welcome-date" id="nova-today-date"></div></div>
-    <div class="nova-overview-grid">
-      <div class="nova-card"><div class="nova-card-head"><h2>الوصول السريع</h2><small>المهام الأساسية</small></div><div class="nova-shortcuts">
-        <button class="nova-shortcut" data-nova-go="appointmentsSection"><i>▦</i><span>إدارة المواعيد</span></button>
-        <button class="nova-shortcut" data-nova-go="reportsSection"><i>▤</i><span>عرض التقارير</span></button>
-        <button class="nova-shortcut" data-nova-go="setupSection"><i>⚙</i><span>الإعدادات</span></button>
-      </div></div>
-      <div class="nova-card"><div class="nova-card-head"><h2>ملخص العمل</h2><small>من بيانات النظام</small></div><div class="nova-info-list">
-        <div class="nova-info-row"><span>حالات بانتظار التأكيد</span><strong id="nova-pending-summary">—</strong></div>
-        <div class="nova-info-row"><span>حجوزات مؤكدة</span><strong id="nova-confirmed-summary">—</strong></div>
-        <div class="nova-info-row"><span>حجوزات دون موعد</span><strong id="nova-unscheduled-summary">—</strong></div>
-      </div></div>
+    <div class="nova-welcome">
+      <div class="nova-welcome-copy">
+        <small>NOVA DENTAL STUDIO / OVERVIEW</small>
+        <h2>مرحباً بك في لوحة العيادة</h2>
+        <p>كل ما تحتاجه لمتابعة يوم العيادة، في مساحة واضحة ومنظمة.</p>
+      </div>
+      <div class="nova-welcome-date-wrap">
+        <span class="nova-date-caption">تاريخ اليوم</span>
+        <div class="nova-welcome-date" id="nova-today-date"></div>
+      </div>
+      <span class="nova-welcome-orbit" aria-hidden="true"></span>
+    </div>
+    <div class="nova-overview-section-head">
+      <div><span class="nova-section-kicker">DAILY SNAPSHOT</span><h2>مؤشرات العيادة</h2><p>نظرة مباشرة على حالة الحجوزات اليوم.</p></div>
+      <span class="nova-live-pill"><i aria-hidden="true"></i> بيانات محدثة</span>
     </div>`;
 
   const header = document.createElement('div'); header.className = 'nova-toolbar';
@@ -234,7 +251,7 @@
 
   // Put the original functional sections into the new visual workspace.
   const content = document.createElement('div'); content.className = 'nova-page-content';
-  if (stats) overview.insertBefore(stats, overview.querySelector('.nova-overview-grid'));
+  if (stats) overview.append(stats);
   if (appointmentSection) appointmentSection.insertBefore(overview, appointmentSection.firstChild);
   if (oldToolbar) oldToolbar.remove();
   const sections = ['appointmentsSection','reportsSection','setupSection'].map($).filter(Boolean);
@@ -256,22 +273,12 @@
     $('nova-page-description').textContent = meta.description;
     window.NOVAAdminPreferences?.apply();
     if (id !== 'overview' && typeof originalShowSection === 'function') originalShowSection(id);
-    if (id === 'overview') syncSummary();
     if (id === 'appointmentsSection') $('selectedDate')?.dispatchEvent(new Event('change'));
   }
   window.showSection = (id) => showPage(id);
   window.novaShowAdminPage = showPage;
-  document.querySelectorAll('[data-nova-go]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.novaGo)));
-
-  function syncSummary() {
-    $('nova-pending-summary').textContent = $('pendingCount')?.textContent || '0';
-    $('nova-confirmed-summary').textContent = $('confirmedCount')?.textContent || '0';
-    $('nova-unscheduled-summary').textContent = $('unscheduledCount')?.textContent || '0';
-  }
   const updateDate = () => { const lang = document.documentElement.lang || 'ar'; $('nova-today-date').textContent = new Intl.DateTimeFormat(lang + '-DZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()); };
   updateDate();
   window.addEventListener('nova:preferences-changed', updateDate);
-  const observer = new MutationObserver(syncSummary);
-  ['pendingCount','confirmedCount','unscheduledCount'].forEach(id => { const el = $(id); if (el) observer.observe(el,{childList:true,characterData:true,subtree:true}); });
   showPage('overview');
 })();
