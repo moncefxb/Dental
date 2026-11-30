@@ -116,6 +116,10 @@ export async function onRequestPost({ request, env }) {
     ? body.service
     : "";
 
+  const notes = typeof body.notes === "string"
+    ? body.notes.trim()
+    : "";
+
   const language = typeof body.language === "string"
     ? body.language
     : "";
@@ -133,6 +137,10 @@ export async function onRequestPost({ request, env }) {
     phoneDigits.length < 8 ||
     phoneDigits.length > 15
   ) {
+    return json({ ok: false, error: "invalid_input" }, 400);
+  }
+
+  if (notes.length > 1000 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(notes)) {
     return json({ ok: false, error: "invalid_input" }, 400);
   }
 
@@ -186,10 +194,11 @@ export async function onRequestPost({ request, env }) {
           phone,
           service_type,
           preferred_date,
+          notes,
           status,
           reference
         )
-        SELECT ?, ?, ?, '', 'pending', ?
+        SELECT ?, ?, ?, '', ?, 'pending', ?
         WHERE EXISTS (
           SELECT 1
           FROM appointment_rate_limits
@@ -200,6 +209,7 @@ export async function onRequestPost({ request, env }) {
         name,
         phone,
         service,
+        notes,
         legacyUniqueValue,
         ipHash,
         token

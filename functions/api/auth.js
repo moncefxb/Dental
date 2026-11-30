@@ -36,7 +36,8 @@ export async function getAdminUser(request, env) {
   const token = getCookie(request, COOKIE); if (!/^[a-f0-9]{64}$/.test(token) || !env.DB) return null;
   const now = Math.floor(Date.now() / 1000);
   return await env.DB.prepare(`SELECT u.id,u.username,u.role FROM admin_sessions s JOIN admin_users u ON u.id=s.user_id
-    WHERE s.token_hash=? AND s.expires_at>? AND u.active=1`).bind(await sha256(token), now).first() || null;
+    WHERE s.token_hash=? AND s.expires_at>? AND u.active=1 AND u.role='admin'
+      AND u.id=(SELECT MIN(id) FROM admin_users WHERE role='admin')`).bind(await sha256(token), now).first() || null;
 }
 export async function hasAdminSession(request, env) { return !!(await getAdminUser(request, env)); }
 /** Returns {user} or {response}. Enforces same-origin on writes and optional role. */
@@ -80,7 +81,11 @@ export async function adminLogin({ request, env }) {
     if (blocked?.blocked_until > now) return json({ ok: false, error: "rate_limited" }, 429);
     const username = b.username.trim().toLowerCase();
     let user = await env.DB.prepare("SELECT id,username,role,password_hash,active FROM admin_users WHERE username=?").bind(username).first();
-    let ok = await verifyPassword(b.password, user?.password_hash || DUMMY) && !!user && user.active === 1;
+    let ok = await verifyPassword(b.password, user?.password_hash || DUMMY) && !!user && user.active === 1 && user.role === "admin";
+    if (ok) {
+      const primary = await env.DB.prepare("SELECT MIN(id) AS id FROM admin_users WHERE role='admin'").first();
+      if (Number(primary?.id) !== Number(user.id)) ok = false;
+    }
     // One-time bootstrap: with an empty user table, the legacy ADMIN_USERNAME/ADMIN_PASSWORD secrets create the first (hashed) admin.
     if (!ok && !user && env.ADMIN_USERNAME && env.ADMIN_PASSWORD && ctEqual(username, String(env.ADMIN_USERNAME).toLowerCase()) && ctEqual(b.password, env.ADMIN_PASSWORD)) {
       const n = await env.DB.prepare("SELECT count(*) AS c FROM admin_users").first();

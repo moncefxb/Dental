@@ -15,7 +15,6 @@ export async function adminListAppointments({ request, env }) {
       FROM appointments a
       LEFT JOIN dentists d ON d.id = a.dentist_id
       ORDER BY datetime(a.created_at) DESC, a.id DESC
-      LIMIT 200
     `).all();
 
     return json({
@@ -211,5 +210,26 @@ export async function adminCreateAppointment({ request, env }) {
   } catch (error) {
     console.error("adminCreateAppointment error:", error);
     return json({ ok: false, error: "database_write_failed" }, 503);
+  }
+}
+
+
+export async function adminDeleteAppointment({ request, env }) {
+  if (!sameOrigin(request)) return json({ ok: false, error: "forbidden" }, 403);
+  const access = await requireAdmin(request, env, { write: true });
+  if (access.response) return access.response;
+  const body = await readJson(request);
+  const id = Number(body?.id);
+  if (!Number.isSafeInteger(id) || id < 1) return json({ ok: false, error: "invalid_input" }, 400);
+  try {
+    const result = await env.DB.prepare(
+      "DELETE FROM appointments WHERE id=? RETURNING id"
+    ).bind(id).first();
+    if (!result) return json({ ok: false, error: "not_found" }, 404);
+    await audit(env, request, access.user.username, "appointment.delete", "appointment", result.id);
+    return json({ ok: true, id: result.id });
+  } catch (error) {
+    console.error("adminDeleteAppointment error:", error);
+    return json({ ok: false, error: "database_error" }, 503);
   }
 }
