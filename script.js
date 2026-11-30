@@ -280,6 +280,7 @@ if (bookingForm) {
     const name = String(data.get("name") || "").trim();
     const phone = String(data.get("phone") || "").trim();
     const service = String(data.get("service") || "");
+    const notes = String(data.get("notes") || "").trim();
     const consent = data.get("consent") === "on";
     const honeypot = String(data.get("website") || "");
 
@@ -314,6 +315,7 @@ if (bookingForm) {
           name,
           phone,
           service,
+          notes,
           language: currentLanguage,
           consent,
           website: honeypot

@@ -22,26 +22,20 @@ Migrations added in this release (all additive; no existing row is changed or de
 wrangler secret put RATE_LIMIT_SECRET       # >= 32 random chars
 wrangler secret put ADMIN_USERNAME          # bootstrap only
 wrangler secret put ADMIN_PASSWORD          # bootstrap only (12+ chars)
-# optional email (booking works without it):
-wrangler secret put EMAIL_API_KEY ; wrangler secret put EMAIL_FROM ; wrangler secret put CLINIC_NOTIFY_EMAIL
 ```
 `ADMIN_SESSION_SECRET` is **no longer used** (sessions are now server-side in D1). See `.dev.vars.example`.
 
-First login at `/admin` with the bootstrap credentials creates the first admin with a PBKDF2-SHA256 hash. Afterwards: create named accounts under **إعداد العيادة → المستخدمون**, change the password, and delete `ADMIN_USERNAME`/`ADMIN_PASSWORD` (they are ignored once any admin exists).
+First login at `/admin` with the bootstrap credentials creates the manager account with a PBKDF2-SHA256 hash. This demo is configured for one manager account; do not create staff accounts.
 
-## 3. Configure the clinic (in /admin → إعداد العيادة)
-The platform ships with **no invented clinic data**. Online booking stays hidden on the public site (the classic request form remains) until you enter:
-1. Dentists (real names/titles) and which services each performs.
-2. Working hours (clinic default and/or per dentist).
-3. Settings: timezone (default `Africa/Algiers`), slot step, minimum notice, booking window.
-Then confirm **تفعيل الحجز المباشر** is on.
+## 3. Website booking requests
+The public website uses a request-only form. Visitors do not create accounts and do not select a date or time. The form stores the visitor's name, phone, requested service, and optional note. The manager follows up manually through WhatsApp and records the outcome in `/admin`.
+
+No dentist roster, working-hours setup, or live-slot configuration is required for this workflow.
 
 ## 4. Deploy
 ```bash
 npm test                 # unit/integration tests (Node 22+)
 wrangler deploy          # only after you have tested on a preview
 ```
-Verify: `/api/health`, `/admin` login, `/api/booking/options`, a test booking → confirm in admin → cancel via the manage link, `/robots.txt`, `/sitemap.xml`.
+Verify: `/api/health`, `/admin` login, submit a test website request, open its WhatsApp conversation from the admin panel, update its status, `/robots.txt`, `/sitemap.xml`.
 
-## Roles
-`admin`: everything. `staff`: appointments, patients, visits, reports, read-only configuration; no settings/users/audit.

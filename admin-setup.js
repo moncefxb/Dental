@@ -31,8 +31,8 @@
       </label>
     </div>
     <p class="nova-settings-hint">يتم تطبيق التغييرات على كامل لوحة الإدارة وحفظها تلقائياً.</p>`;
-  const reports = $('reportsSection');
-  if (reports) reports.after(section);
+  const anchor = $('reportsSection') || $('appointmentsSection');
+  if (anchor) anchor.after(section);
   document.querySelectorAll('[data-nova-language]').forEach((control) => {
     control.addEventListener('change', () => {
       localStorage.setItem('nova-admin-language', control.value);

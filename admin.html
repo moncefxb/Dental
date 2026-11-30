@@ -45,7 +45,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .views{display:flex;gap:8px;overflow:auto;margin:17px 0 12px}
 .view-btn{flex:0 0 auto;border:1px solid var(--line);background:white;color:var(--muted);border-radius:10px;padding:10px 14px;font-weight:700}
 .view-btn.active{background:var(--blue);color:white;border-color:var(--blue)}
-.filters{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:9px;margin:12px 0}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr);gap:9px;margin:12px 0}
 .date-tools{max-width:300px;margin-bottom:12px}
 .appointment-list,.record-list{display:grid;gap:11px}
 .appointment{padding:16px}
@@ -162,7 +162,7 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
 @media(max-width:430px){.toolbar-actions{display:grid;grid-template-columns:1fr 1fr}.toolbar-actions .btn{width:100%}.stats{gap:8px}.stat{padding:14px}.stat strong{font-size:27px}}
 
 </style>
-</head>
+<style>.request-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#c65d52;color:#fff;font-size:11px;font-weight:800;margin-inline-start:6px}.request-count[hidden]{display:none}</style></head>
 <body>
 <header class="topbar">
  <div class="topbar-inner">
@@ -187,7 +187,7 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
 
 <section id="dashboardSection" hidden>
  <div class="toolbar nova-admin-toolbar">
-  <div><span class="admin-eyebrow">NOVA DENTAL STUDIO / CONTROL CENTER</span><h1>لوحة إدارة NOVA</h1><div class="muted">الحجوزات والتقارير وإدارة العيادة</div></div>
+  <div><span class="admin-eyebrow">NOVA DENTAL STUDIO / CONTROL CENTER</span><h1>لوحة إدارة NOVA</h1><div class="muted">إدارة طلبات الحجز الواردة من الموقع</div></div>
   <div class="toolbar-actions">
    <button id="refreshBtn" class="btn btn-light refresh-action" type="button"><span class="refresh-icon" aria-hidden="true">↻</span><span id="refreshLabel">تحديث البيانات</span></button>
   </div>
@@ -195,79 +195,44 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
 
  <div class="views" role="tablist">
   <button class="view-btn active" data-section="appointmentsSection">الحجوزات</button>
-  <button class="view-btn" data-section="reportsSection">التقارير</button>
  </div>
 
  <section id="appointmentsSection">
   <div class="stats">
-   <div class="stat today"><strong id="todayCount">0</strong><span>مواعيد اليوم</span></div>
-   <div class="stat pending"><strong id="pendingCount">0</strong><span>طلبات الانتظار</span></div>
-   <div class="stat confirmed"><strong id="confirmedCount">0</strong><span>حجوزات مؤكدة</span></div>
-   <div class="stat unscheduled"><strong id="unscheduledCount">0</strong><span>دون موعد محدد</span></div>
+   <div class="stat today"><strong id="todayCount">0</strong><span>إجمالي الطلبات</span></div>
+   <div class="stat pending"><strong id="pendingCount">0</strong><span>الطلبات الجديدة</span></div>
+   <div class="stat confirmed"><strong id="confirmedCount">0</strong><span>الطلبات المؤكدة</span></div>
+   <div class="stat unscheduled"><strong id="unscheduledCount">0</strong><span>الطلبات المكتملة</span></div>
   </div>
 
   <section class="insights-panel" aria-labelledby="insightsTitle">
-   <div class="insights-head"><div><span class="insights-kicker">NOVA / LIVE OPERATIONS</span><h2 id="insightsTitle">نظرة تشغيلية</h2><p>تحليل آخر 200 طلب محمّل كحد أقصى، وليس إجمالي قاعدة البيانات.</p></div><span class="live-indicator"><i></i> بيانات الجلسة الحالية</span></div>
+   <div class="insights-head"><div><span class="insights-kicker">NOVA / LIVE OPERATIONS</span><h2 id="insightsTitle">نظرة تشغيلية</h2><p>تحليل جميع طلبات الحجز المسجلة في الموقع.</p></div><span class="live-indicator"><i></i> بيانات الجلسة الحالية</span></div>
    <div class="insights-grid">
     <article class="insight-card trend-card"><div class="insight-card-head"><div><span>REQUEST ACTIVITY</span><h3>الطلبات خلال 7 أيام</h3></div><b id="weeklyTotal">0</b></div><div id="weeklyChart" class="bar-chart" role="img" aria-label="مخطط الطلبات خلال آخر سبعة أيام"></div></article>
     <article class="insight-card"><div class="insight-card-head"><div><span>STATUS MIX</span><h3>توزيع الحالات</h3></div></div><div id="statusChart" class="metric-list"></div></article>
     <article class="insight-card"><div class="insight-card-head"><div><span>SERVICE DEMAND</span><h3>الطلب حسب الخدمة</h3></div></div><div id="serviceChart" class="metric-list"></div></article>
     <article class="insight-card"><div class="insight-card-head"><div><span>BOOKING CHANNEL</span><h3>مصادر الطلب</h3></div></div><div id="sourceChart" class="metric-list"></div></article>
    </div>
-   <div class="insights-foot"><span>المصدر: سجلات الحجوزات المحمّلة من الخادم.</span><span id="insightsUpdated">يتم التحديث عند إعادة تحميل الحجوزات.</span></div>
+   <div class="insights-foot"><span>المصدر: سجلات الحجوزات المحمّلة من الخادم.</span><span id="insightsUpdated">يتم تحديث البيانات تلقائياً كل 30 ثانية.</span></div>
   </section>
 
-  <section class="manual-form">
-   <h2>إضافة حجز يدوي</h2>
-   <p class="muted">للحجوزات القادمة عبر الهاتف أو واتساب أو الحضور المباشر.</p>
-   <form id="manualBookingForm">
-    <div class="form-grid">
-     <div><label for="manualName">اسم المريض</label><input id="manualName" maxlength="100" required></div>
-     <div><label for="manualPhone">رقم الهاتف</label><input id="manualPhone" type="tel" maxlength="25" required></div>
-     <div><label for="manualService">الخدمة</label>
-      <select id="manualService">
-       <option value="general">علاج عام</option><option value="cosmetic">تجميل الأسنان</option>
-       <option value="orthodontics">تقويم الأسنان</option><option value="restorative">ترميم الأسنان</option>
-       <option value="implants">زراعة الأسنان</option><option value="pediatric">طب أسنان الأطفال</option><option value="other">خدمة أخرى</option>
-      </select>
-     </div>
-     <div><label for="manualSource">مصدر الحجز</label>
-      <select id="manualSource"><option value="phone">الهاتف</option><option value="whatsapp">واتساب</option><option value="walk_in">حضور مباشر</option></select>
-     </div>
-    </div>
-    <button id="manualSubmitBtn" class="btn">تسجيل الحجز</button>
-    <div id="manualMessage" class="message" role="status"></div>
-   </form>
-  </section>
 
   <div class="views">
-   <button class="view-btn active" data-view="day">مواعيد اليوم</button>
-   <button class="view-btn" data-view="unscheduled">دون موعد</button>
-   <button class="view-btn" data-view="all">كل الحجوزات</button>
+   <button class="view-btn active" data-view="new">طلبات جديدة <span id="newRequestBadge" class="request-count" hidden>0</span></button>
+   
+   <button class="view-btn" data-view="all">جميع الطلبات</button>
   </div>
-  <div id="dateTools" class="date-tools"><label for="selectedDate">عرض مواعيد تاريخ</label><input id="selectedDate" type="date"></div>
+  
   <div class="filters">
-   <input id="searchInput" type="search" placeholder="ابحث بالاسم أو الهاتف">
-   <select id="statusFilter"><option value="all">كل الحالات</option><option value="pending">بانتظار التأكيد</option><option value="confirmed">مؤكد</option><option value="rejected">مرفوض</option><option value="cancelled">ملغي</option></select>
-   <select id="sourceFilter"><option value="all">كل المصادر</option><option value="website">الموقع الإلكتروني</option><option value="phone">الهاتف</option><option value="whatsapp">واتساب</option><option value="walk_in">حضور مباشر</option></select>
+   <input id="searchInput" type="search" placeholder="ابحث بالاسم أو الهاتف أو الخدمة">
+   <select id="statusFilter"><option value="all">كل الحالات</option><option value="pending">جديد</option><option value="confirmed">مؤكد</option><option value="rejected">مرفوض</option><option value="cancelled">ملغى</option><option value="completed">مكتمل</option></select>
+   
   </div>
   <div class="view-heading"><h2 id="listTitle">مواعيد اليوم</h2><span id="resultCount" class="muted">0 نتيجة</span></div>
   <div id="dashboardMessage" class="message" role="status"></div>
   <div id="appointmentList" class="appointment-list"></div>
  </section>
 
- <section id="reportsSection" hidden>
-  <div class="section-panel">
-   <h2>التقارير والإحصائيات</h2>
-   <div class="form-grid">
-    <div><label for="reportFrom">من تاريخ</label><input id="reportFrom" type="date"></div>
-    <div><label for="reportTo">إلى تاريخ</label><input id="reportTo" type="date"></div>
-   </div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button id="loadReportsBtn" class="btn">عرض التقرير</button><button id="exportReportsCsvBtn" class="btn btn-light" type="button" disabled>تصدير CSV</button></div>
-   <div id="reportsMessage" class="message" role="status"></div>
-   <div id="reportResults"></div>
-  </div>
- </section>
  <div class="footer-note">NOVA Dental Studio · لوحة إدارة داخلية</div>
 </section>
 </main>
@@ -275,9 +240,11 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
 <script>
 const $ = id => document.getElementById(id);
 let appointments = [];
-let currentView = "day";
+let currentView = "new";
+let knownPendingIds = null;
+let adminPollTimer = null;
 
-const statusLabels = {pending:"بانتظار التأكيد",confirmed:"مؤكد",rejected:"مرفوض",cancelled:"ملغي"};
+const statusLabels = {pending:"جديد",confirmed:"مؤكد",rejected:"مرفوض",cancelled:"ملغى",completed:"مكتمل"};
 const serviceLabels = {general:"علاج عام",cosmetic:"تجميل الأسنان",orthodontics:"تقويم الأسنان",restorative:"ترميم الأسنان",implants:"زراعة الأسنان",pediatric:"طب أسنان الأطفال",other:"خدمة أخرى"};
 const sourceLabels = {website:"الموقع الإلكتروني",phone:"الهاتف",whatsapp:"واتساب",walk_in:"حضور مباشر"};
 
@@ -328,11 +295,13 @@ function addDetail(container,label,value,extraClass=""){
 function getScheduledDate(item){return item.scheduled_at?item.scheduled_at.slice(0,10):""}
 
 function updateStats(){
- const today=localDateString();
- $("todayCount").textContent=appointments.filter(a=>a.scheduled_at&&getScheduledDate(a)===today&&!["cancelled","rejected"].includes(a.status)).length;
- $("pendingCount").textContent=appointments.filter(a=>a.status==="pending").length;
+ $("todayCount").textContent=appointments.length;
+ const fresh=appointments.filter(a=>a.status==="pending").length;
+ $("pendingCount").textContent=fresh;
  $("confirmedCount").textContent=appointments.filter(a=>a.status==="confirmed").length;
- $("unscheduledCount").textContent=appointments.filter(a=>!a.scheduled_at&&["pending","confirmed"].includes(a.status)).length;
+ $("unscheduledCount").textContent=appointments.filter(a=>a.status==="completed").length;
+ const badge=$("newRequestBadge");
+ if(badge){badge.textContent=String(fresh);badge.hidden=fresh===0;}
  renderInsights();
 }
 
@@ -340,8 +309,6 @@ function renderInsights(){
  const weekly=$("weeklyChart"),statusRoot=$("statusChart"),serviceRoot=$("serviceChart"),sourceRoot=$("sourceChart");
  if(!weekly||!statusRoot||!serviceRoot||!sourceRoot)return;
  weekly.replaceChildren();statusRoot.replaceChildren();serviceRoot.replaceChildren();sourceRoot.replaceChildren();
- const total=appointments.length;
- $("weeklyTotal").textContent=String(total);
  const days=[];
  const today=new Date();
  for(let offset=6;offset>=0;offset--){
@@ -354,6 +321,7 @@ function renderInsights(){
   const day=days.find(d=>d.key===key);if(day)day.count++;
  });
  const maxDay=Math.max(1,...days.map(d=>d.count));
+ $("weeklyTotal").textContent=String(days.reduce((sum,day)=>sum+day.count,0));
  days.forEach(day=>{
   const col=document.createElement("div");col.className="chart-day";
   const value=document.createElement("span");value.className="bar-value";value.textContent=String(day.count);
@@ -388,31 +356,25 @@ function renderInsights(){
 function selectView(view){
  currentView=view;
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- $("dateTools").hidden=view!=="day";
- $("listTitle").textContent=view==="day"?"مواعيد اليوم":view==="unscheduled"?"حجوزات دون موعد":"كل الحجوزات";
+ $("listTitle").textContent=view==="new"?"طلبات جديدة":"جميع الطلبات";
  renderAppointments();
 }
 function renderAppointments(){
- const query=$("searchInput").value.trim().toLowerCase(),status=$("statusFilter").value,source=$("sourceFilter").value,date=$("selectedDate").value;
+ const query=$("searchInput").value.trim().toLowerCase(),status=$("statusFilter").value;
  let list=appointments.filter(a=>{
-  const text=[a.patient_name,a.phone].join(" ").toLowerCase();
-  if(!text.includes(query)||(status!=="all"&&a.status!==status)||(source!=="all"&&a.source!==source))return false;
-  if(currentView==="day"&&(!a.scheduled_at||getScheduledDate(a)!==date))return false;
-  if(currentView==="unscheduled"&&(a.scheduled_at||!["pending","confirmed"].includes(a.status)))return false;
+  const text=[a.patient_name,a.phone,serviceLabels[a.service_type]||a.service_type].join(" ").toLowerCase();
+  if(!text.includes(query)||(status!=="all"&&a.status!==status))return false;
+  if(currentView==="new"&&a.status!=="pending")return false;
   return true;
  });
- list.sort((a,b)=>{
-  if(currentView==="unscheduled")return String(b.created_at||"").localeCompare(String(a.created_at||""));
-  const x=a.scheduled_at||"9999",y=b.scheduled_at||"9999";
-  return x.localeCompare(y);
- });
+ list.sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
  const root=$("appointmentList");root.replaceChildren();$("resultCount").textContent=list.length+" نتيجة";
  if(!list.length){const e=document.createElement("div");e.className="empty";e.textContent="لا توجد حجوزات مطابقة.";root.append(e);return}
  list.forEach(item=>{
   const card=document.createElement("article");card.className="appointment";
   const head=document.createElement("div");head.className="appointment-head";
   const info=document.createElement("div"),name=document.createElement("div"),phone=document.createElement("div"),badge=document.createElement("span");
-  name.className="patient-name";name.textContent=item.patient_name||"مريض";
+  name.className="patient-name";name.textContent=item.patient_name||"زائر";
   phone.className="patient-phone";phone.textContent=item.phone||"";
   info.append(name,phone);badge.className="status "+item.status;badge.textContent=statusLabels[item.status]||item.status;
   head.append(info,badge);card.append(head);
@@ -420,25 +382,26 @@ function renderAppointments(){
   addDetail(details,"الخدمة",serviceLabels[item.service_type]||item.service_type);
   addDetail(details,"المصدر",sourceLabels[item.source]||item.source);
   addDetail(details,"تاريخ الطلب",item.created_at);
-  addDetail(details,"الموعد",formatScheduledAt(item.scheduled_at));
-  if(item.dentist_name)addDetail(details,"الطبيب",item.dentist_name);
   if(item.email)addDetail(details,"البريد الإلكتروني",item.email);
   card.append(details);
   if(item.notes){const n=document.createElement("div");n.className="notes";n.textContent="ملاحظات: "+item.notes;card.append(n)}
-  const schedule=document.createElement("div");schedule.className="schedule-box";
-  const row=document.createElement("div");row.className="schedule-row";
-  const wrap=document.createElement("div"),label=document.createElement("label"),input=document.createElement("input");
-  label.textContent="التاريخ والساعة";input.type="datetime-local";input.value=item.scheduled_at||"";
-  wrap.append(label,input);
-  const save=createButton("حفظ الموعد","",()=>saveScheduledAt(item.id,input.value,save));
-  row.append(wrap,save);schedule.append(row);card.append(schedule);
   const actions=document.createElement("div");actions.className="actions";
+  const wa=document.createElement("a");wa.className="btn btn-green";wa.target="_blank";wa.rel="noopener noreferrer";
+  let digits=String(item.phone||"").replace(/\\D/g,"");
+  if(digits.startsWith("00"))digits=digits.slice(2);
+  if(digits.length===10&&digits.startsWith("0"))digits="213"+digits.slice(1);
+  else if(digits.length===9&&/^[567]/.test(digits))digits="213"+digits;
+  const service=serviceLabels[item.service_type]||item.service_type||"الخدمة المطلوبة";
+  const message=`مرحباً ${item.patient_name}، معك فريق NOVA Dental Studio.\nوصلنا طلبك بخصوص ${service}. نود التواصل معك للاتفاق على موعد مناسب.`;
+  wa.href=`https://wa.me/${digits}?text=${encodeURIComponent(message)}`;wa.textContent="التواصل عبر WhatsApp";actions.append(wa);
   if(item.status==="pending"){
-   actions.append(createButton("تأكيد الحجز","btn-green",()=>updateStatus(item.id,"confirmed")),
+   actions.append(createButton("تأكيد الطلب","btn-green",()=>updateStatus(item.id,"confirmed")),
     createButton("رفض الطلب","btn-red",()=>updateStatus(item.id,"rejected")));
   }else if(item.status==="confirmed"){
-   actions.append(createButton("إلغاء الحجز","btn-red",()=>updateStatus(item.id,"cancelled")));
+   actions.append(createButton("تحديد كمكتمل","btn-light",()=>updateStatus(item.id,"completed")),
+    createButton("إلغاء الطلب","btn-red",()=>updateStatus(item.id,"cancelled")));
   }
+  actions.append(createButton("حذف الطلب","btn-red",()=>deleteRequest(item.id)));
   if(actions.children.length)card.append(actions);
   root.append(card);
  });
@@ -463,7 +426,15 @@ async function loadAppointments(){
   const {response,data}=await api("/api/admin/appointments");
   if(!response.ok||data.ok!==true){if(response.status!==401)setMessage($("dashboardMessage"),"تعذر تحميل الحجوزات.");setRefreshLabel("تعذّر التحديث");return}
   appointments=Array.isArray(data.appointments)?data.appointments:[];
-  updateStats();setMessage($("dashboardMessage"),"");renderAppointments();
+  const pendingRequests=appointments.filter(a=>a.status==="pending");
+  const pendingIds=new Set(pendingRequests.map(a=>String(a.id)));
+  if(knownPendingIds!==null){
+    const fresh=pendingRequests.filter(a=>!knownPendingIds.has(String(a.id))).length;
+    if(fresh>0)setMessage($("dashboardMessage"),`وصل ${fresh} طلب حجز جديد.`,true);
+    else setMessage($("dashboardMessage"),"");
+  }else setMessage($("dashboardMessage"),"");
+  knownPendingIds=pendingIds;
+  updateStats();renderAppointments();
   setRefreshLabel("تم التحديث");
   refreshed=true;
  }catch{setMessage($("dashboardMessage"),"تعذر الاتصال بالخادم.");setRefreshLabel("تعذّر التحديث")}
@@ -483,6 +454,14 @@ async function saveScheduledAt(id,value,button){
  }catch{setMessage($("dashboardMessage"),"تعذر الاتصال بالخادم.")}
  finally{button.disabled=false}
 }
+async function deleteRequest(id){
+ if(!confirm("هل تريد حذف هذا الطلب نهائياً؟ لا يمكن التراجع عن الحذف."))return;
+ try{
+  const {response,data}=await api("/api/admin/appointments/delete",{method:"POST",body:JSON.stringify({id})});
+  if(!response.ok||!data.ok){setMessage($("dashboardMessage"),"تعذر حذف الطلب.");return}
+  await loadAppointments();setMessage($("dashboardMessage"),"تم حذف الطلب.",true);
+ }catch{setMessage($("dashboardMessage"),"تعذر الاتصال بالخادم.")}
+}
 async function updateStatus(id,status){
  const prompts={confirmed:"هل تريد تأكيد هذا الحجز؟",rejected:"هل تريد رفض الطلب؟",cancelled:"هل تريد إلغاء الحجز؟"};
  if(!confirm(prompts[status]))return;
@@ -492,99 +471,17 @@ async function updateStatus(id,status){
   await loadAppointments();setMessage($("dashboardMessage"),"تم تحديث حالة الحجز.",true);
  }catch{setMessage($("dashboardMessage"),"تعذر الاتصال بالخادم.")}
 }
-async function createManualAppointment(event){
- event.preventDefault();const button=$("manualSubmitBtn");button.disabled=true;
- const payload={patient_name:$("manualName").value.trim(),phone:$("manualPhone").value.trim(),service_type:$("manualService").value,source:$("manualSource").value};
- try{
-  const {response,data}=await api("/api/admin/appointments/create",{method:"POST",body:JSON.stringify(payload)});
-  if(!response.ok||!data.ok){setMessage($("manualMessage"),data.error==="invalid_input"?"تحقق من الاسم ورقم الهاتف والخدمة.":"تعذر تسجيل الحجز.");return}
-  $("manualBookingForm").reset();setMessage($("manualMessage"),"تم تسجيل الحجز اليدوي.",true);
-  await loadAppointments();selectView("unscheduled");
- }catch{setMessage($("manualMessage"),"تعذر الاتصال بالخادم.")}
- finally{button.disabled=false}
-}
-
 /* التنقل بين أقسام اللوحة */
 function showSection(id){
- ["appointmentsSection","reportsSection","setupSection"].forEach(s=>{const section=$(s);if(section)section.hidden=s!==id;});
+ ["appointmentsSection","setupSection"].forEach(s=>{const section=$(s);if(section)section.hidden=s!==id;});
  document.querySelectorAll("[data-section]").forEach(b=>b.classList.toggle("active",b.dataset.section===id));
- if(id==="reportsSection")loadReports();
  if(id==="setupSection"&&window.loadSetup)window.loadSetup();
 }
 
-/* التقارير */
-let currentReportData = null;
-async function loadReports(){
- if(!$("reportFrom").value)$("reportFrom").value=localDateString();
- if(!$("reportTo").value)$("reportTo").value=localDateString();
- const from=$("reportFrom").value,to=$("reportTo").value;
- if(!from||!to||from>to){setMessage($("reportsMessage"),"تحقق من فترة التقرير.");return}
- setMessage($("reportsMessage"),"جارٍ إعداد التقرير...");
- try{
-  const {response,data}=await api("/api/admin/reports?from="+encodeURIComponent(from)+"&to="+encodeURIComponent(to));
-  if(!response.ok||!data.ok){setMessage($("reportsMessage"),"تعذر تحميل التقرير.");return}
-  currentReportData = data; $("exportReportsCsvBtn").disabled = false;
-  renderReports(data);setMessage($("reportsMessage"),"تم تحديث التقرير.",true);
- }catch{setMessage($("reportsMessage"),"تعذر الاتصال بالخادم.")}
+function startAdminPolling(){
+ if(adminPollTimer)clearInterval(adminPollTimer);
+ adminPollTimer=setInterval(()=>{if(!$("dashboardSection").hidden)loadAppointments()},30000);
 }
-function csvCell(value){
- let text=String(value??"");
- if(/^[=+\-@\t\r]/.test(text)) text="'"+text;
- return '"'+text.replace(/"/g,'""')+'"';
-}
-function exportReportsCsv(){
- if(!currentReportData)return;
- const d=currentReportData;
- const rows=[["القسم","البند","القيمة"],
-  ["ملخص","من تاريخ",$("reportFrom").value],["ملخص","إلى تاريخ",$("reportTo").value],
-  ["ملخص","المرضى الجدد",d.new_patients??0],["ملخص","إجمالي الزيارات",d.visits_total??0],
-  ["ملخص","إجمالي الحجوزات",(d.appointments_by_status||[]).reduce((n,x)=>n+Number(x.total||0),0)],
-  ...(d.appointments_by_status||[]).map(x=>["الحجوزات حسب الحالة",statusLabels[x.status]||x.status,x.total]),
-  ...(d.visits_by_service||[]).map(x=>["الزيارات حسب الخدمة",serviceLabels[x.service_type]||x.service_type,x.total]),
-  ...(d.visits_by_day||[]).map(x=>["الزيارات حسب اليوم",x.visit_date,x.total])];
- const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
- const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
- const url=URL.createObjectURL(blob);const a=document.createElement("a");
- a.href=url;a.download=`nova-report-${$("reportFrom").value}-${$("reportTo").value}.csv`;
- document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
-}
-$("exportReportsCsvBtn").addEventListener("click",exportReportsCsv);
-window.novaExportAppointmentsCsv = () => {
- const rows=[["الاسم","الهاتف","الخدمة","المصدر","الحالة","تاريخ الطلب","الموعد","الطبيب"], ...appointments.map(a=>[a.patient_name,a.phone,serviceLabels[a.service_type]||a.service_type,sourceLabels[a.source]||a.source,statusLabels[a.status]||a.status,a.created_at,a.scheduled_at,a.dentist_name])];
- downloadCsv(rows,"nova-appointments.csv");
-};
-
-function downloadCsv(rows,filename){
- const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
- const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");
- a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
-}
-
-function renderReports(data){
- const root=$("reportResults");root.replaceChildren();
- const stats=document.createElement("div");stats.className="report-grid";
- const addStat=(label,value)=>{
-  const box=document.createElement("div");box.className="report-stat";
-  const strong=document.createElement("strong");strong.textContent=String(value??0);
-  const span=document.createElement("span");span.textContent=label;
-  box.append(strong,span);stats.append(box);
- };
- addStat("المرضى الجدد",data.new_patients);
- addStat("إجمالي الزيارات",data.visits_total);
- addStat("إجمالي الحجوزات",(data.appointments_by_status||[]).reduce((n,x)=>n+Number(x.total||0),0));
- root.append(stats);
- const makeList=(heading,rows,labelFn)=>{
-  const section=document.createElement("div");section.className="section-panel";
-  const h=document.createElement("h2");h.textContent=heading;section.append(h);
-  if(!rows.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد بيانات خلال هذه الفترة.";section.append(p)}
-  rows.forEach(item=>{const p=document.createElement("p");p.textContent=labelFn(item);section.append(p)});
-  root.append(section);
- };
- makeList("الحجوزات حسب الحالة",data.appointments_by_status||[],x=>(statusLabels[x.status]||x.status)+": "+x.total);
- makeList("الزيارات حسب الخدمة",data.visits_by_service||[],x=>(serviceLabels[x.service_type]||x.service_type)+": "+x.total);
- makeList("الزيارات حسب اليوم",data.visits_by_day||[],x=>formatDate(x.visit_date)+": "+x.total);
-}
-
 /* تسجيل الدخول والخروج وربط الأحداث */
 $("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();const button=$("loginBtn");button.disabled=true;button.textContent="جارٍ التحقق...";
@@ -595,45 +492,41 @@ $("loginForm").addEventListener("submit",async event=>{
    const msg=data.error==="rate_limited"?"تم إيقاف المحاولات مؤقتاً. حاول لاحقاً.":data.error==="server_configuration_error"?"إعداد حساب الإدارة غير مكتمل.":"اسم المستخدم أو كلمة المرور غير صحيحة.";
    setMessage($("loginMessage"),msg);return;
   }
-  $("password").value="";showDashboard();await loadAppointments();
+  $("password").value="";showDashboard();await loadAppointments();startAdminPolling();
  }catch{setMessage($("loginMessage"),"تعذر الاتصال بالخادم.")}
  finally{button.disabled=false;button.textContent="تسجيل الدخول"}
 });
 $("logoutBtn").addEventListener("click",async()=>{
+ if(adminPollTimer)clearInterval(adminPollTimer);
  try{await api("/api/admin/logout",{method:"POST"})}finally{showLogin("تم تسجيل الخروج.")}
 });
-$("manualBookingForm").addEventListener("submit",createManualAppointment);
 async function refreshCurrentView(){
- const reportsVisible=!$("reportsSection").hidden;
  const settingsVisible=!$("setupSection")?.hidden;
  await loadAppointments();
- if(reportsVisible)await loadReports();
  if(settingsVisible)window.NOVAAdminPreferences?.apply();
 }
 $("refreshBtn").addEventListener("click",refreshCurrentView);
 $("searchInput").addEventListener("input",renderAppointments);
 $("statusFilter").addEventListener("change",renderAppointments);
-$("sourceFilter").addEventListener("change",renderAppointments);
-$("selectedDate").addEventListener("change",renderAppointments);
+
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>selectView(b.dataset.view)));
 document.querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>showSection(b.dataset.section)));
-$("loadReportsBtn").addEventListener("click",loadReports);
 
 window.showSection=showSection;
 async function restoreSession(){
- $("selectedDate").value=localDateString();
+ 
   $("reportFrom").value=localDateString();
  $("reportTo").value=localDateString();
  try{
   const {response,data}=await api("/api/admin/session");
-  if(response.ok&&data.authenticated===true){showDashboard();await loadAppointments()}
+  if(response.ok&&data.authenticated===true){showDashboard();await loadAppointments();startAdminPolling()}
   else showLogin();
  }catch{showLogin("تعذر الاتصال بالخادم.")}
 }
 restoreSession();
 </script>
-<script src="admin-setup.js?v=20261128-mobile-settings-touch-4"></script>
-<script src="admin-preferences.js?v=20261128-mobile-settings-touch-4"></script>
-<script src="admin-prototype.js?v=20261129-mobile-touch-hover-fix-2"></script>
+<script src="admin-setup.js?v=20261130-booking-requests-1"></script>
+<script src="admin-preferences.js?v=20261130-booking-requests-1"></script>
+<script src="admin-prototype.js?v=20261130-booking-requests-1"></script>
 </body>
 </html>

@@ -227,15 +227,14 @@
   const stats = appointmentSection?.querySelector('.stats');
   const insights = appointmentSection?.querySelector('.insights-panel');
   if (oldNav) oldNav.remove();
-  if (insights) insights.remove();
 
   const shell = document.createElement('div'); shell.className = 'nova-shell';
   const sidebar = document.createElement('aside'); sidebar.className = 'nova-sidebar';
   sidebar.innerHTML = `
-    <div class="nova-side-brand"><strong>NOVA <span>Dental</span></strong><small>STUDIO MANAGEMENT</small></div>
+    <div class="nova-side-brand"><strong>NOVA <span>Dental</span></strong><small>WEBSITE REQUESTS</small></div>
     <div class="nova-nav-label">القائمة الرئيسية</div>
     <nav class="nova-nav" aria-label="التنقل الرئيسي"></nav>
-    <div class="nova-sidebar-foot">NOVA Dental Studio<br>إدارة العيادة اليومية</div>`;
+    <div class="nova-sidebar-foot">NOVA Dental Studio<br>إدارة طلبات الموقع</div>`;
   const nav = sidebar.querySelector('.nova-nav');
   const workspace = document.createElement('div'); workspace.className = 'nova-workspace';
   const overview = document.createElement('section'); overview.className = 'nova-overview'; overview.id = 'nova-overview';
@@ -243,7 +242,7 @@
     <div class="nova-welcome">
       <div class="nova-welcome-copy">
         <small>NOVA DENTAL STUDIO / OVERVIEW</small>
-        <h2>مرحباً بك في لوحة العيادة</h2>
+        <h2>مرحباً بك في لوحة طلبات الحجز</h2>
         <p>كل ما تحتاجه لمتابعة يوم العيادة، في مساحة واضحة ومنظمة.</p>
       </div>
       <div class="nova-welcome-date-wrap">
@@ -258,7 +257,7 @@
     </div>`;
 
   const header = document.createElement('div'); header.className = 'nova-toolbar';
-  const heading = document.createElement('div'); heading.innerHTML = `<span class="admin-eyebrow">NOVA DENTAL STUDIO / WORKSPACE</span><h1 id="nova-page-title">نظرة عامة</h1><p id="nova-page-description">ملخص العيادة والمهام اليومية.</p>`;
+  const heading = document.createElement('div'); heading.innerHTML = `<span class="admin-eyebrow">NOVA DENTAL STUDIO / WORKSPACE</span><h1 id="nova-page-title">نظرة عامة</h1><p id="nova-page-description">ملخص طلبات الحجز الواردة من الموقع.</p>`;
   const actions = document.createElement('div'); actions.className = 'nova-toolbar-actions';
   const refresh = $('refreshBtn');
   if (refresh) { refresh.classList.add('btn-light'); actions.append(refresh); }
@@ -267,10 +266,9 @@
   header.append(heading, actions);
 
   const navItems = [
-    ['overview','⌂','نظرة عامة','ملخص العيادة والمهام اليومية.'],
-    ['appointmentsSection','▦','المواعيد','تنظيم الحجوزات ومتابعة حالاتها.'],
-    ['reportsSection','▤','التقارير','ملخص النشاط خلال فترة محددة.'],
-    ['setupSection','⚙','الإعدادات','تغيير لغة النظام ومظهره.']
+    ['overview','⌂','نظرة عامة','ملخص طلبات الحجز الواردة من الموقع.'],
+    ['appointmentsSection','▦','طلبات الحجز','مراجعة الطلبات والتواصل مع أصحابها.'],
+        ['setupSection','⚙','الإعدادات','تغيير لغة النظام ومظهره.']
   ];
   const buttons = new Map();
   navItems.forEach(([id,icon,label]) => {
@@ -282,9 +280,12 @@
   // Put the original functional sections into the new visual workspace.
   const content = document.createElement('div'); content.className = 'nova-page-content';
   if (stats) overview.append(stats);
+  const dashboardMessage = $('dashboardMessage');
+  if (dashboardMessage) overview.append(dashboardMessage);
+  if (insights) overview.append(insights);
   if (appointmentSection) appointmentSection.insertBefore(overview, appointmentSection.firstChild);
   if (oldToolbar) oldToolbar.remove();
-  const sections = ['appointmentsSection','reportsSection','setupSection'].map($).filter(Boolean);
+  const sections = ['appointmentsSection','setupSection'].map($).filter(Boolean);
   sections.forEach(section => { content.append(section); });
   // Overview is the landing page; the appointment section remains the source of the original KPI elements.
   content.prepend(overview);
