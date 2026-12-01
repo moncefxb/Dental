@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS appointments (
   service_type TEXT NOT NULL,
   preferred_date TEXT NOT NULL DEFAULT '',
   scheduled_at TEXT,
+  duration_minutes INTEGER NOT NULL DEFAULT 30,
   notes TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'pending',
   reference TEXT NOT NULL UNIQUE,
@@ -20,7 +21,8 @@ CREATE TABLE IF NOT EXISTS appointments (
 CREATE TABLE IF NOT EXISTS appointment_rate_limits (
   ip_hash TEXT PRIMARY KEY,
   last_request_at INTEGER NOT NULL,
-  token TEXT NOT NULL
+  token TEXT NOT NULL,
+  request_count INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS admin_login_attempts (

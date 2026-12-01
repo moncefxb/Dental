@@ -1,4 +1,4 @@
--- Replace previous customer-facing reference strings with opaque unique values.
--- The legacy NOT NULL/UNIQUE column remains only for compatibility with the reconstructed DB schema.
--- It is excluded from every customer/admin response and export.
-UPDATE appointments SET reference = lower(hex(randomblob(16)));
+-- Intentionally a no-op.
+-- Current booking code generates opaque random references and does not expose them
+-- to visitors. Do not rewrite existing appointment rows during migration recovery.
+-- This migration remains in the sequence for compatibility with existing databases.

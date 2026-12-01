@@ -1,4 +1,5 @@
--- Progressive website booking request throttling: first follow-up after 60s,
--- subsequent requests after 120s. Existing rate-limit rows start at stage 1.
-ALTER TABLE appointment_rate_limits
-ADD COLUMN request_count INTEGER NOT NULL DEFAULT 1;
+-- Intentionally a no-op.
+-- request_count is created in 0001_baseline_reconstructed.sql for new databases.
+-- The production D1 database already has this column (added manually before
+-- migration tracking was initialized). Its existing state is recorded by the
+-- one-time bootstrap script in scripts/bootstrap-existing-d1.sql.
