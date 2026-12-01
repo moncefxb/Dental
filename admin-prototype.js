@@ -268,7 +268,8 @@
   const navItems = [
     ['overview','⌂','نظرة عامة','ملخص طلبات الحجز الواردة من الموقع.'],
     ['appointmentsSection','▦','طلبات الحجز','مراجعة الطلبات والتواصل مع أصحابها.'],
-        ['setupSection','⚙','الإعدادات','تغيير لغة النظام ومظهره.']
+    ['reportsSection','▤','التقارير','تقارير وإحصائيات طلبات الحجز خلال فترة تختارها.'],
+    ['setupSection','⚙','الإعدادات','تغيير لغة النظام ومظهره.']
   ];
   const buttons = new Map();
   navItems.forEach(([id,icon,label]) => {
@@ -285,7 +286,7 @@
   if (insights) overview.append(insights);
   if (appointmentSection) appointmentSection.insertBefore(overview, appointmentSection.firstChild);
   if (oldToolbar) oldToolbar.remove();
-  const sections = ['appointmentsSection','setupSection'].map($).filter(Boolean);
+  const sections = ['appointmentsSection','reportsSection','setupSection'].map($).filter(Boolean);
   sections.forEach(section => { content.append(section); });
   // Overview is the landing page; the appointment section remains the source of the original KPI elements.
   content.prepend(overview);

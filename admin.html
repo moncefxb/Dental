@@ -72,6 +72,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .visit-card{border:1px solid var(--line);border-radius:11px;padding:12px;background:white}
 .visit-card strong{display:block;margin-bottom:5px}
 .report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.report-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;margin:14px 0}
+.report-controls label{margin:0}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.report-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.report-results .section-panel{margin:0}
+.report-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.report-row:last-child{border-bottom:0}
+.report-row strong{font-variant-numeric:tabular-nums}
 .report-stat{background:#f5f8fa;border-radius:12px;padding:14px}
 .report-stat strong{display:block;font-size:24px}
 .report-stat span{font-size:12px;color:var(--muted)}
@@ -81,13 +89,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}
  .details{grid-template-columns:repeat(2,minmax(0,1fr))}
- .report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-results{grid-template-columns:1fr}
 }
 @media(max-width:430px){
  h1{font-size:21px}.form-grid{grid-template-columns:1fr}
  .schedule-row{grid-template-columns:1fr}
  .toolbar-actions{width:100%}.toolbar-actions .btn{flex:1}
- .appointment{padding:13px}.details{gap:10px 8px}
+ .appointment{padding:13px}.details{gap:10px 8px}.report-controls{grid-template-columns:1fr}.report-actions .btn{flex:1}
 }
 
 /* NOVA Operations Suite — premium admin skin */
@@ -195,6 +203,7 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
 
  <div class="views" role="tablist">
   <button class="view-btn active" data-section="appointmentsSection">الحجوزات</button>
+  <button class="view-btn" data-section="reportsSection">التقارير</button>
  </div>
 
  <section id="appointmentsSection">
@@ -231,6 +240,24 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
   <div class="view-heading"><h2 id="listTitle">مواعيد اليوم</h2><span id="resultCount" class="muted">0 نتيجة</span></div>
   <div id="dashboardMessage" class="message" role="status"></div>
   <div id="appointmentList" class="appointment-list"></div>
+ </section>
+
+ <section id="reportsSection" hidden>
+  <div class="section-panel">
+   <div class="section-title">
+    <div><h2>تقارير طلبات الحجز</h2><p class="muted">ملخص طلبات الموقع خلال الفترة التي تختارها، دون عرض بيانات العملاء الشخصية.</p></div>
+   </div>
+   <div class="report-controls">
+    <label for="reportFrom">من تاريخ<input id="reportFrom" type="date"></label>
+    <label for="reportTo">إلى تاريخ<input id="reportTo" type="date"></label>
+   </div>
+   <div class="report-actions">
+    <button id="loadReportsBtn" class="btn" type="button">عرض التقرير</button>
+    <button id="exportReportsCsvBtn" class="btn btn-light" type="button" disabled>تصدير CSV</button>
+   </div>
+   <div id="reportsMessage" class="message" role="status" aria-live="polite"></div>
+  </div>
+  <div id="reportResults"></div>
  </section>
 
  <div class="footer-note">NOVA Dental Studio · لوحة إدارة داخلية</div>
@@ -435,6 +462,7 @@ async function loadAppointments(){
   }else setMessage($("dashboardMessage"),"");
   knownPendingIds=pendingIds;
   updateStats();renderAppointments();
+  if(!$("reportsSection")?.hidden)renderReports();
   setRefreshLabel("تم التحديث");
   refreshed=true;
  }catch{setMessage($("dashboardMessage"),"تعذر الاتصال بالخادم.");setRefreshLabel("تعذّر التحديث")}
@@ -471,11 +499,98 @@ async function updateStatus(id,status){
   await loadAppointments();setMessage($("dashboardMessage"),"تم تحديث حالة الحجز.",true);
  }catch{setMessage($("dashboardMessage"),"تعذر الاتصال بالخادم.")}
 }
+/* تقارير طلبات الموقع: بيانات إجمالية فقط، دون أسماء أو أرقام أو ملاحظات العملاء. */
+let currentReportData = null;
+function reportTranslate(value){return window.NOVAAdminPreferences?.translate(value)||value;}
+function getReportDate(item){return String(item.created_at||"").slice(0,10);}
+function buildReportData(from,to){
+ const rows=appointments.filter(item=>{const day=getReportDate(item);return day&&day>=from&&day<=to;});
+ const countBy=(key)=>rows.reduce((map,item)=>{const value=item[key]||"unknown";map[value]=(map[value]||0)+1;return map;},{});
+ const byDay={};
+ rows.forEach(item=>{const day=getReportDate(item);if(day)byDay[day]=(byDay[day]||0)+1;});
+ return {
+  from,to,total:rows.length,
+  newCount:rows.filter(x=>x.status==="pending").length,
+  confirmedCount:rows.filter(x=>x.status==="confirmed").length,
+  completedCount:rows.filter(x=>x.status==="completed").length,
+  byStatus:countBy("status"),byService:countBy("service_type"),bySource:countBy("source"),byDay
+ };
+}
+function appendReportStat(container,label,value){
+ const box=document.createElement("div");box.className="report-stat";
+ const strong=document.createElement("strong");strong.textContent=String(value);
+ const span=document.createElement("span");span.textContent=reportTranslate(label);
+ box.append(strong,span);container.append(box);
+}
+function appendReportGroup(container,title,rows){
+ const section=document.createElement("section");section.className="section-panel";
+ const heading=document.createElement("h2");heading.textContent=reportTranslate(title);section.append(heading);
+ const entries=Object.entries(rows).filter(([,value])=>Number(value)>0);
+ if(!entries.length){const empty=document.createElement("p");empty.className="muted";empty.textContent=reportTranslate("لا توجد بيانات خلال هذه الفترة.");section.append(empty);}
+ entries.forEach(([label,value])=>{
+  const row=document.createElement("div");row.className="report-row";
+  const name=document.createElement("span");name.textContent=reportTranslate(label);
+  const count=document.createElement("strong");count.textContent=String(value);
+  row.append(name,count);section.append(row);
+ });
+ container.append(section);
+}
+function renderReports(){
+ const from=$("reportFrom")?.value,to=$("reportTo")?.value;
+ const root=$("reportResults"),exportButton=$("exportReportsCsvBtn");
+ if(!root||!from||!to)return;
+ if(from>to){currentReportData=null;if(exportButton)exportButton.disabled=true;root.replaceChildren();setMessage($("reportsMessage"),"تحقق من فترة التقرير.");return;}
+ currentReportData=buildReportData(from,to);
+ root.replaceChildren();
+ const stats=document.createElement("div");stats.className="report-grid";
+ appendReportStat(stats,"إجمالي الطلبات",currentReportData.total);
+ appendReportStat(stats,"الطلبات الجديدة",currentReportData.newCount);
+ appendReportStat(stats,"الطلبات المؤكدة",currentReportData.confirmedCount);
+ appendReportStat(stats,"الطلبات المكتملة",currentReportData.completedCount);
+ root.append(stats);
+ const groups=document.createElement("div");groups.className="report-results";
+ const statusRows={};
+ ["pending","confirmed","rejected","cancelled","completed"].forEach(key=>{statusRows[statusLabels[key]]=currentReportData.byStatus[key]||0;});
+ const serviceRows={};Object.entries(serviceLabels).forEach(([key,label])=>{if(currentReportData.byService[key])serviceRows[label]=currentReportData.byService[key];});
+ const sourceRows={};Object.entries(sourceLabels).forEach(([key,label])=>{if(currentReportData.bySource[key])sourceRows[label]=currentReportData.bySource[key];});
+ const dayRows={};Object.keys(currentReportData.byDay).sort().forEach(day=>{dayRows[formatDate(day)]=currentReportData.byDay[day];});
+ appendReportGroup(groups,"الطلبات حسب الحالة",statusRows);
+ appendReportGroup(groups,"الطلبات حسب الخدمة",serviceRows);
+ appendReportGroup(groups,"مصادر الطلبات",sourceRows);
+ appendReportGroup(groups,"الطلبات حسب اليوم",dayRows);
+ root.append(groups);
+ if(exportButton)exportButton.disabled=false;
+ setMessage($("reportsMessage"),"تم تحديث التقرير.",true);
+}
+function csvReportCell(value){
+ let text=String(value??"");
+ if(/^[=+\-@\t\r]/.test(text))text="'"+text;
+ return '"'+text.replace(/"/g,'""')+'"';
+}
+function exportReportsCsv(){
+ if(!currentReportData)return;
+ const d=currentReportData,tr=reportTranslate,rows=[[tr("القسم"),tr("البند"),tr("القيمة")],
+  [tr("ملخص"),tr("من تاريخ"),d.from],[tr("ملخص"),tr("إلى تاريخ"),d.to],
+  [tr("ملخص"),tr("إجمالي الطلبات"),d.total],[tr("ملخص"),tr("الطلبات الجديدة"),d.newCount],
+  [tr("ملخص"),tr("الطلبات المؤكدة"),d.confirmedCount],[tr("ملخص"),tr("الطلبات المكتملة"),d.completedCount],
+  ...Object.entries(d.byStatus).map(([key,value])=>[tr("الطلبات حسب الحالة"),tr(statusLabels[key]||key),value]),
+  ...Object.entries(d.byService).map(([key,value])=>[tr("الطلبات حسب الخدمة"),tr(serviceLabels[key]||key),value]),
+  ...Object.entries(d.bySource).map(([key,value])=>[tr("مصادر الطلبات"),tr(sourceLabels[key]||key),value]),
+  ...Object.entries(d.byDay).sort(([x],[y])=>x.localeCompare(y)).map(([key,value])=>[tr("الطلبات حسب اليوم"),key,value])];
+ const csv="\uFEFF"+rows.map(row=>row.map(csvReportCell).join(",")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download=`nova-booking-report-${d.from}-${d.to}.csv`;
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("loadReportsBtn").addEventListener("click",renderReports);
+$("exportReportsCsvBtn").addEventListener("click",exportReportsCsv);
+
 /* التنقل بين أقسام اللوحة */
 function showSection(id){
- ["appointmentsSection","setupSection"].forEach(s=>{const section=$(s);if(section)section.hidden=s!==id;});
+ ["appointmentsSection","reportsSection","setupSection"].forEach(s=>{const section=$(s);if(section)section.hidden=s!==id;});
  document.querySelectorAll("[data-section]").forEach(b=>b.classList.toggle("active",b.dataset.section===id));
  if(id==="setupSection"&&window.loadSetup)window.loadSetup();
+ if(id==="reportsSection")renderReports();
 }
 
 function startAdminPolling(){
@@ -502,7 +617,9 @@ $("logoutBtn").addEventListener("click",async()=>{
 });
 async function refreshCurrentView(){
  const settingsVisible=!$("setupSection")?.hidden;
+ const reportsVisible=!$("reportsSection")?.hidden;
  await loadAppointments();
+ if(reportsVisible)renderReports();
  if(settingsVisible)window.NOVAAdminPreferences?.apply();
 }
 $("refreshBtn").addEventListener("click",refreshCurrentView);
