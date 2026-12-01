@@ -177,14 +177,19 @@ export async function onRequestPost({ request, env }) {
         INSERT INTO appointment_rate_limits (
           ip_hash,
           last_request_at,
-          token
+          token,
+          request_count
         )
-        VALUES (?, ?, ?)
+        VALUES (?, ?, ?, 1)
         ON CONFLICT(ip_hash) DO UPDATE SET
           last_request_at = excluded.last_request_at,
-          token = excluded.token
+          token = excluded.token,
+          request_count = 2
         WHERE appointment_rate_limits.last_request_at
-          <= excluded.last_request_at - 60
+          <= excluded.last_request_at - CASE
+            WHEN appointment_rate_limits.request_count < 2 THEN 60
+            ELSE 120
+          END
         RETURNING token
       `).bind(ipHash, now, token);
 

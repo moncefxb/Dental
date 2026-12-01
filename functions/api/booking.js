@@ -100,9 +100,10 @@ export async function availability({ request, env }) {
 
 async function insertBooking(env, { ipHash, name, phone, email, svc, dentistId, startsAt, lang, tokenHash, source = "website" }) {
   const now = Math.floor(Date.now() / 1000), rlToken = rand(16), legacyUniqueValue = rand(16);
-  const rl = env.DB.prepare(`INSERT INTO appointment_rate_limits (ip_hash,last_request_at,token) VALUES (?,?,?)
-    ON CONFLICT(ip_hash) DO UPDATE SET last_request_at=excluded.last_request_at, token=excluded.token
-    WHERE appointment_rate_limits.last_request_at <= excluded.last_request_at - 60 RETURNING token`).bind(ipHash, now, rlToken);
+  const rl = env.DB.prepare(`INSERT INTO appointment_rate_limits (ip_hash,last_request_at,token,request_count) VALUES (?,?,?,1)
+    ON CONFLICT(ip_hash) DO UPDATE SET last_request_at=excluded.last_request_at, token=excluded.token, request_count=2
+    WHERE appointment_rate_limits.last_request_at <= excluded.last_request_at - CASE
+      WHEN appointment_rate_limits.request_count < 2 THEN 60 ELSE 120 END RETURNING token`).bind(ipHash, now, rlToken);
   const ins = env.DB.prepare(`INSERT INTO appointments (patient_name,phone,email,service_type,service_id,dentist_id,preferred_date,scheduled_at,duration_minutes,status,reference,source,language,manage_token_hash)
     SELECT ?,?,?,?,?,?,'',?,?,'pending',?,?,?,? WHERE EXISTS (SELECT 1 FROM appointment_rate_limits WHERE ip_hash=? AND token=?) RETURNING id`)
     .bind(name, phone, email, svc.slug, svc.id, dentistId, startsAt, svc.duration_minutes, legacyUniqueValue, source, lang, tokenHash, ipHash, rlToken);
