@@ -19,8 +19,8 @@ const test = async (name, fn) => {
   passed++;
   console.log(`ok   ${name}`);
 };
-const call = async (path, { method = "GET", body, cookie, origin = "https://nova.test" } = {}) => {
-  const headers = { "CF-Connecting-IP": "10.0.0.10" };
+const call = async (path, { method = "GET", body, cookie, origin = "https://nova.test", ip = "10.0.0.10" } = {}) => {
+  const headers = { "CF-Connecting-IP": ip };
   if (origin) headers.Origin = origin;
   if (cookie) headers.Cookie = cookie;
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -105,6 +105,53 @@ await test("manager can manually delete a request", async () => {
   });
   assert.equal(result.response.status, 200);
   assert.equal(d.db.prepare("SELECT count(*) AS total FROM appointments").get().total, 0);
+});
+
+await test("booking cooldown progresses from 60 to 120 seconds without exposing the duration", async () => {
+  const originalNow = Date.now;
+  let clock = 1_800_000_000_000;
+  Date.now = () => clock;
+  const requestBody = {
+    name: "Cooldown Visitor",
+    phone: "0550123456",
+    service: "general",
+    notes: "",
+    language: "ar",
+    consent: true
+  };
+  try {
+    const first = await call("/api/appointments", { method: "POST", body: requestBody, ip: "10.0.0.11" });
+    assert.equal(first.response.status, 201);
+
+    const tooSoonForSecond = await call("/api/appointments", { method: "POST", body: requestBody, ip: "10.0.0.11" });
+    assert.equal(tooSoonForSecond.response.status, 429);
+
+    clock += 60_000;
+    const second = await call("/api/appointments", { method: "POST", body: requestBody, ip: "10.0.0.11" });
+    assert.equal(second.response.status, 201);
+
+    clock += 119_000;
+    const tooSoonForThird = await call("/api/appointments", { method: "POST", body: requestBody, ip: "10.0.0.11" });
+    assert.equal(tooSoonForThird.response.status, 429);
+
+    clock += 1_000;
+    const third = await call("/api/appointments", { method: "POST", body: requestBody, ip: "10.0.0.11" });
+    assert.equal(third.response.status, 201);
+  } finally {
+    Date.now = originalNow;
+  }
+
+  const script = fs.readFileSync("../script.js", "utf8");
+  const widget = fs.readFileSync("../booking.js", "utf8");
+  assert.ok(script.includes('formRateLimited:"لقد أرسلت طلباً مؤخراً. يرجى الانتظار قبل المحاولة مجدداً."'));
+  assert.ok(script.includes('formRateLimited:"Vous avez envoyé une demande récemment. Veuillez patienter avant de réessayer."'));
+  assert.ok(script.includes('formRateLimited:"You recently submitted a request. Please wait before trying again."'));
+  assert.ok(widget.includes('errRate: "محاولات كثيرة. يرجى الانتظار قبل إعادة المحاولة."'));
+  assert.ok(widget.includes('errRate: "Trop de tentatives. Veuillez patienter avant de réessayer."'));
+  assert.ok(widget.includes('errRate: "Too many attempts. Please wait before trying again."'));
+  assert.doesNotMatch(script + widget, /(?:formRateLimited|errRate):[^,}]*?(?:60\s*(?:seconds|secondes|ثانية)|(?:one|une) minute|دقيقة)/i);
+  const contact = fs.readFileSync("../contact.html", "utf8");
+  assert.match(contact, /script\.js\?v=20261201-nova-final-reports-booking-cooldown-2/);
 });
 
 await test("old live-slot and medical-record routes are not exposed", async () => {
