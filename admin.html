@@ -80,6 +80,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .report-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .report-row:last-child{border-bottom:0}
 .report-row strong{font-variant-numeric:tabular-nums}
+.report-daily-chart{display:flex;align-items:stretch;gap:8px;min-height:185px;overflow-x:auto;padding:15px 10px 8px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#f8fbf9,#fff)}
+.report-day{display:flex;flex:1 0 34px;min-width:34px;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}
+.report-day-value{font-size:11px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.report-day-track{display:flex;align-items:flex-end;width:100%;height:112px;border-radius:7px;background:#eaf1ed;overflow:hidden}
+.report-day-bar{display:block;width:100%;min-height:2px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#4d9b83,#246d62)}
+.report-day-label{font-size:9px;color:var(--muted);white-space:nowrap}
+@media(max-width:700px){.report-daily-chart{min-height:165px}.report-day-track{height:95px}}
 .report-stat{background:#f5f8fa;border-radius:12px;padding:14px}
 .report-stat strong{display:block;font-size:24px}
 .report-stat span{font-size:12px;color:var(--muted)}
@@ -242,10 +249,10 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
   <div id="appointmentList" class="appointment-list"></div>
  </section>
 
- <section id="reportsSection" hidden>
+ <section id="reportsSection" aria-labelledby="reportsTitle" hidden>
   <div class="section-panel">
    <div class="section-title">
-    <div><h2>تقارير طلبات الحجز</h2><p class="muted">ملخص طلبات الموقع خلال الفترة التي تختارها، دون عرض بيانات العملاء الشخصية.</p></div>
+    <div><h2 id="reportsTitle">التقارير والإحصائيات</h2><p class="muted">تقارير طلبات الحجز الواردة من الموقع خلال الفترة التي تختارها، دون عرض بيانات العملاء الشخصية.</p></div>
    </div>
    <div class="report-controls">
     <label for="reportFrom">من تاريخ<input id="reportFrom" type="date"></label>
@@ -257,7 +264,7 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
    </div>
    <div id="reportsMessage" class="message" role="status" aria-live="polite"></div>
   </div>
-  <div id="reportResults"></div>
+  <div id="reportResults" aria-live="polite"></div>
  </section>
 
  <div class="footer-note">NOVA Dental Studio · لوحة إدارة داخلية</div>
@@ -453,6 +460,7 @@ async function loadAppointments(){
   const {response,data}=await api("/api/admin/appointments");
   if(!response.ok||data.ok!==true){if(response.status!==401)setMessage($("dashboardMessage"),"تعذر تحميل الحجوزات.");setRefreshLabel("تعذّر التحديث");return}
   appointments=Array.isArray(data.appointments)?data.appointments:[];
+  initializeReportRange();
   const pendingRequests=appointments.filter(a=>a.status==="pending");
   const pendingIds=new Set(pendingRequests.map(a=>String(a.id)));
   if(knownPendingIds!==null){
@@ -535,6 +543,43 @@ function appendReportGroup(container,title,rows){
  });
  container.append(section);
 }
+function appendDailyReportChart(container,from,to,byDay){
+ const section=document.createElement("section");section.className="section-panel";
+ const heading=document.createElement("h2");heading.textContent=reportTranslate("الطلبات حسب اليوم");section.append(heading);
+ const chart=document.createElement("div");chart.className="report-daily-chart";chart.setAttribute("role","img");
+ const start=new Date(from+"T00:00:00Z"),end=new Date(to+"T00:00:00Z");
+ const totalDays=Math.max(1,Math.round((end-start)/86400000)+1);
+ const visibleDays=Math.min(totalDays,14),chartStart=new Date(end);
+ chartStart.setUTCDate(chartStart.getUTCDate()-visibleDays+1);
+ const values=[];
+ for(let i=0;i<visibleDays;i++){
+  const date=new Date(chartStart);date.setUTCDate(chartStart.getUTCDate()+i);
+  const key=date.toISOString().slice(0,10);values.push({key,count:Number(byDay[key]||0)});
+ }
+ const max=Math.max(1,...values.map(x=>x.count));
+ chart.setAttribute("aria-label",reportTranslate("مخطط يومي لطلبات الحجز"));
+ values.forEach(item=>{
+  const day=document.createElement("div");day.className="report-day";day.title=`${formatDate(item.key)}: ${item.count}`;
+  const value=document.createElement("span");value.className="report-day-value";value.textContent=String(item.count);
+  const track=document.createElement("div");track.className="report-day-track";
+  const bar=document.createElement("i");bar.className="report-day-bar";bar.style.height=(item.count/max*100)+"%";track.append(bar);
+  const label=document.createElement("small");label.className="report-day-label";label.textContent=item.key.slice(5).replace("-","/");
+  day.append(value,track,label);chart.append(day);
+ });
+ section.append(chart);
+ if(totalDays>14){const note=document.createElement("p");note.className="muted";note.textContent=reportTranslate("يعرض المخطط آخر 14 يوماً من الفترة المحددة، وتظهر جميع الأيام في ملف CSV.");section.append(note);}
+ container.append(section);
+}
+function initializeReportRange(){
+ const fromInput=$("reportFrom"),toInput=$("reportTo");
+ if(!fromInput||!toInput)return;
+ const today=localDateString();
+ if(!toInput.value)toInput.value=today;
+ if(!fromInput.value){
+  const dates=appointments.map(getReportDate).filter(Boolean).sort();
+  fromInput.value=dates[0]||localDateString(new Date(Date.now()-29*86400000));
+ }
+}
 function renderReports(){
  const from=$("reportFrom")?.value,to=$("reportTo")?.value;
  const root=$("reportResults"),exportButton=$("exportReportsCsvBtn");
@@ -548,6 +593,7 @@ function renderReports(){
  appendReportStat(stats,"الطلبات المؤكدة",currentReportData.confirmedCount);
  appendReportStat(stats,"الطلبات المكتملة",currentReportData.completedCount);
  root.append(stats);
+ appendDailyReportChart(root,from,to,currentReportData.byDay);
  const groups=document.createElement("div");groups.className="report-results";
  const statusRows={};
  ["pending","confirmed","rejected","cancelled","completed"].forEach(key=>{statusRows[statusLabels[key]]=currentReportData.byStatus[key]||0;});
@@ -631,9 +677,6 @@ document.querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click
 
 window.showSection=showSection;
 async function restoreSession(){
- 
-  $("reportFrom").value=localDateString();
- $("reportTo").value=localDateString();
  try{
   const {response,data}=await api("/api/admin/session");
   if(response.ok&&data.authenticated===true){showDashboard();await loadAppointments();startAdminPolling()}
@@ -642,8 +685,8 @@ async function restoreSession(){
 }
 restoreSession();
 </script>
-<script src="admin-setup.js?v=20261130-booking-requests-1"></script>
-<script src="admin-preferences.js?v=20261130-booking-requests-1"></script>
-<script src="admin-prototype.js?v=20261130-booking-requests-1"></script>
+<script src="admin-setup.js?v=20261201-nova-final-reports-1"></script>
+<script src="admin-preferences.js?v=20261201-nova-final-reports-1"></script>
+<script src="admin-prototype.js?v=20261201-nova-final-reports-1"></script>
 </body>
 </html>

@@ -57,7 +57,6 @@
     .filters{gap:10px}.date-tools{max-width:270px}.view-heading{margin-top:19px}
     .status{border-radius:8px}.empty{border-color:#dbe7e3;background:#fff;border-radius:14px}
     .footer-note{padding:18px 0;color:#9aa8a7}
-    #insightsPanel,.insights-panel{display:none!important}
     .nova-mobile-caption{display:none}
     @media(max-width:1100px){.nova-shell{grid-template-columns:210px minmax(0,1fr);gap:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -275,6 +274,7 @@
   navItems.forEach(([id,icon,label]) => {
     const b = document.createElement('button'); b.type = 'button'; b.dataset.novaPage = id;
     b.innerHTML = `<span class="nova-nav-icon" aria-hidden="true">${icon}</span><span>${label}</span>`;
+    b.setAttribute('aria-controls', id === 'overview' ? 'nova-overview' : id);
     b.addEventListener('click', () => showPage(id)); nav.append(b); buttons.set(id,b);
   });
 
@@ -299,7 +299,12 @@
   function showPage(id) {
     overview.hidden = id !== 'overview';
     sections.forEach(section => { section.hidden = section.id !== id; });
-    buttons.forEach((button,key) => button.classList.toggle('active', key === id));
+    buttons.forEach((button,key) => {
+      const active = key === id;
+      button.classList.toggle('active', active);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
     const meta = titles[id] || titles.overview;
     $('nova-page-title').textContent = meta.label;
     $('nova-page-description').textContent = meta.description;
