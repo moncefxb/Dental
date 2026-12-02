@@ -85,6 +85,7 @@ await test("manager sees saved request details, including optional message", asy
   assert.equal(result.response.status, 200);
   assert.equal(result.data.appointments.length, 1);
   assert.equal(result.data.appointments[0].notes, "Please contact me after 5pm");
+  assert.equal("source" in result.data.appointments[0], false);
 });
 
 await test("manager can confirm then complete a request", async () => {
@@ -151,7 +152,7 @@ await test("booking cooldown progresses from 60 to 120 seconds without exposing 
   assert.ok(widget.includes('errRate: "Too many attempts. Please wait before trying again."'));
   assert.doesNotMatch(script + widget, /(?:formRateLimited|errRate):[^,}]*?(?:60\s*(?:seconds|secondes|ثانية)|(?:one|une) minute|دقيقة)/i);
   const contact = fs.readFileSync("../contact.html", "utf8");
-  assert.match(contact, /script\.js\?v=20261201-nova-final-reports-booking-cooldown-2/);
+  assert.match(contact, /script\.js\?v=20261202-nova-contact-map-1/);
 });
 
 await test("old live-slot and medical-record routes are not exposed", async () => {

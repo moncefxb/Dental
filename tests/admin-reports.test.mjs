@@ -7,6 +7,8 @@ const prototype = read("admin-prototype.js");
 const preferences = read("admin-preferences.js");
 const contact = read("contact.html");
 const siteScript = read("script.js");
+const adminApi = read("functions/api/admin.js");
+const styles = read("styles.css");
 
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log(`ok   ${name}`); };
@@ -33,7 +35,7 @@ test("reports show booking-request summaries and daily chart", () => {
   assert.match(admin, /function appendDailyReportChart\(/);
   assert.match(admin, /الطلبات حسب الحالة/);
   assert.match(admin, /الطلبات حسب الخدمة/);
-  assert.match(admin, /مصادر الطلبات/);
+  assert.doesNotMatch(admin, /مصادر الطلبات|مصدر الطلب|sourceChart|sourceLabels|bySource/);
   assert.match(admin, /الطلبات حسب اليوم/);
 });
 
@@ -45,7 +47,7 @@ test("report CSV contains only aggregate fields and no customer details", () => 
   assert.doesNotMatch(csvCode, /patient_name|phone|notes|email|customer/i);
   assert.match(csvCode, /byStatus/);
   assert.match(csvCode, /byService/);
-  assert.match(csvCode, /bySource/);
+  assert.doesNotMatch(csvCode, /bySource|sourceLabels|مصادر الطلبات/);
   assert.match(csvCode, /byDay/);
 });
 
@@ -54,14 +56,14 @@ test("report labels are translated to English and French", () => {
   assert.match(preferences, /"التقارير":"Rapports"/);
   assert.match(preferences, /"مخطط يومي لطلبات الحجز":"Daily booking request chart"/);
   assert.match(preferences, /"مخطط يومي لطلبات الحجز":"Graphique quotidien des demandes de réservation"/);
-  assert.match(preferences, /Website booking-request reports for the selected period/);
-  assert.match(preferences, /Rapports des demandes de rendez-vous du site/);
+  assert.match(preferences, /Booking request summaries for the selected period/);
+  assert.match(preferences, /Résumés des demandes de réservation pour la période choisie/);
 });
 
 test("admin JavaScript URLs use a new cache-busting release tag", () => {
-  assert.ok(admin.includes("admin-prototype.js?v=20261201-nova-final-reports-1"));
-  assert.ok(admin.includes("admin-preferences.js?v=20261201-nova-final-reports-1"));
-  assert.ok(admin.includes("admin-setup.js?v=20261201-nova-final-reports-1"));
+  assert.ok(admin.includes("admin-prototype.js?v=20261202-nova-admin-source-cleanup-1"));
+  assert.ok(admin.includes("admin-preferences.js?v=20261202-nova-admin-source-cleanup-1"));
+  assert.ok(admin.includes("admin-setup.js?v=20261202-nova-admin-source-cleanup-1"));
 });
 
 test("the removed appointment disclaimer is absent from public form and translations", () => {
@@ -70,6 +72,20 @@ test("the removed appointment disclaimer is absent from public form and translat
   assert.doesNotMatch(all, /This request does not confirm an appointment/);
   assert.doesNotMatch(all, /Cette demande ne confirme pas un rendez-vous/);
   assert.doesNotMatch(all, /formNote/);
+});
+
+test("request source is not included in the live admin appointment response", () => {
+  assert.doesNotMatch(adminApi, /a\.source/);
+  assert.doesNotMatch(admin, /addDetail\(details,\s*["']المصدر/);
+});
+
+test("contact page includes the responsive Google Maps sample and clear disclaimer", () => {
+  assert.match(contact, /contact-map-section/);
+  assert.match(contact, /google\.com\/maps\?q=36\.7456417/);
+  assert.match(contact, /مقام الشهيد موقع تجريبي/);
+  assert.match(contact, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(siteScript, /mapDemoDisclaimer/);
+  assert.match(styles, /\.contact-map-frame iframe/);
 });
 
 console.log(`\n${passed} admin reporting checks passed.`);
