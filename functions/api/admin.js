@@ -10,7 +10,7 @@ export async function adminListAppointments({ request, env }) {
     const result = await env.DB.prepare(`
       SELECT
         a.id, a.patient_name, a.phone, a.email, a.service_type, a.preferred_date,
-        a.scheduled_at, a.duration_minutes, a.notes, a.status, a.source,
+        a.scheduled_at, a.duration_minutes, a.notes, a.status,
         a.created_at, a.dentist_id, d.name AS dentist_name
       FROM appointments a
       LEFT JOIN dentists d ON d.id = a.dentist_id
