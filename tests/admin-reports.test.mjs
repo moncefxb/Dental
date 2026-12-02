@@ -79,12 +79,13 @@ test("request source is not included in the live admin appointment response", ()
   assert.doesNotMatch(admin, /addDetail\(details,\s*["']المصدر/);
 });
 
-test("contact page includes the responsive Google Maps sample and clear disclaimer", () => {
+test("contact page includes the responsive Google Maps sample without removed labels", () => {
   assert.match(contact, /contact-map-section/);
   assert.match(contact, /google\.com\/maps\?q=36\.7456417/);
-  assert.match(contact, /مقام الشهيد موقع تجريبي/);
+  assert.doesNotMatch(contact, /36\.7456°|موقع توضيحي في قلب الجزائر العاصمة|تنبيه: مقام الشهيد موقع تجريبي/);
   assert.match(contact, /target="_blank" rel="noopener noreferrer"/);
-  assert.match(siteScript, /mapDemoDisclaimer/);
+  assert.match(siteScript, /mapSectionTitle:"موقع توضيحي"/);
+  assert.doesNotMatch(siteScript, /mapDemoDisclaimer|mapCoordinate|36\.7456/);
   assert.match(styles, /\.contact-map-frame iframe/);
 });
 
