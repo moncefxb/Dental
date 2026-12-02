@@ -77,6 +77,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .report-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .report-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
 .report-results .section-panel{margin:0}
+.report-results .section-panel:last-child{grid-column:1/-1}
 .report-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .report-row:last-child{border-bottom:0}
 .report-row strong{font-variant-numeric:tabular-nums}
@@ -143,7 +144,7 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
 .insights-head p{margin:0;color:rgba(245,243,235,.58);font-size:11px}
 .live-indicator{display:flex;align-items:center;gap:8px;color:#d7e2d8;font-size:10px;white-space:nowrap;padding:8px 11px;border:1px solid rgba(255,255,255,.13);border-radius:30px}
 .live-indicator i{width:6px;height:6px;border-radius:50%;background:#9cc6a4;box-shadow:0 0 0 4px rgba(156,198,164,.12)}
-.insights-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:12px}
+.insights-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:12px}
 .insight-card{min-width:0;padding:17px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:15px}
 .insight-card-head{display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:18px}
 .insight-card-head span{font:700 8px Manrope,system-ui,sans-serif;letter-spacing:.16em;color:#d4b981}
@@ -202,7 +203,7 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
 
 <section id="dashboardSection" hidden>
  <div class="toolbar nova-admin-toolbar">
-  <div><span class="admin-eyebrow">NOVA DENTAL STUDIO / CONTROL CENTER</span><h1>لوحة إدارة NOVA</h1><div class="muted">إدارة طلبات الحجز الواردة من الموقع</div></div>
+  <div><span class="admin-eyebrow">NOVA DENTAL STUDIO / CONTROL CENTER</span><h1>لوحة إدارة NOVA</h1><div class="muted">إدارة طلبات الحجز ومتابعتها</div></div>
   <div class="toolbar-actions">
    <button id="refreshBtn" class="btn btn-light refresh-action" type="button"><span class="refresh-icon" aria-hidden="true">↻</span><span id="refreshLabel">تحديث البيانات</span></button>
   </div>
@@ -222,14 +223,13 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
   </div>
 
   <section class="insights-panel" aria-labelledby="insightsTitle">
-   <div class="insights-head"><div><span class="insights-kicker">NOVA / LIVE OPERATIONS</span><h2 id="insightsTitle">نظرة تشغيلية</h2><p>تحليل جميع طلبات الحجز المسجلة في الموقع.</p></div><span class="live-indicator"><i></i> بيانات الجلسة الحالية</span></div>
+   <div class="insights-head"><div><span class="insights-kicker">NOVA / LIVE OPERATIONS</span><h2 id="insightsTitle">نظرة تشغيلية</h2><p>تحليل جميع طلبات الحجز المسجلة.</p></div><span class="live-indicator"><i></i> بيانات الجلسة الحالية</span></div>
    <div class="insights-grid">
     <article class="insight-card trend-card"><div class="insight-card-head"><div><span>REQUEST ACTIVITY</span><h3>الطلبات خلال 7 أيام</h3></div><b id="weeklyTotal">0</b></div><div id="weeklyChart" class="bar-chart" role="img" aria-label="مخطط الطلبات خلال آخر سبعة أيام"></div></article>
     <article class="insight-card"><div class="insight-card-head"><div><span>STATUS MIX</span><h3>توزيع الحالات</h3></div></div><div id="statusChart" class="metric-list"></div></article>
     <article class="insight-card"><div class="insight-card-head"><div><span>SERVICE DEMAND</span><h3>الطلب حسب الخدمة</h3></div></div><div id="serviceChart" class="metric-list"></div></article>
-    <article class="insight-card"><div class="insight-card-head"><div><span>BOOKING CHANNEL</span><h3>مصادر الطلب</h3></div></div><div id="sourceChart" class="metric-list"></div></article>
    </div>
-   <div class="insights-foot"><span>المصدر: سجلات الحجوزات المحمّلة من الخادم.</span><span id="insightsUpdated">يتم تحديث البيانات تلقائياً كل 30 ثانية.</span></div>
+   <div class="insights-foot"><span id="insightsUpdated">يتم تحديث البيانات تلقائياً كل 30 ثانية.</span></div>
   </section>
 
 
@@ -252,7 +252,7 @@ input:focus,select:focus,textarea:focus{border-color:#557b68;box-shadow:0 0 0 3p
  <section id="reportsSection" aria-labelledby="reportsTitle" hidden>
   <div class="section-panel">
    <div class="section-title">
-    <div><h2 id="reportsTitle">التقارير والإحصائيات</h2><p class="muted">تقارير طلبات الحجز الواردة من الموقع خلال الفترة التي تختارها، دون عرض بيانات العملاء الشخصية.</p></div>
+    <div><h2 id="reportsTitle">التقارير والإحصائيات</h2><p class="muted">ملخصات طلبات الحجز خلال الفترة التي تختارها، دون عرض بيانات العملاء الشخصية.</p></div>
    </div>
    <div class="report-controls">
     <label for="reportFrom">من تاريخ<input id="reportFrom" type="date"></label>
@@ -280,7 +280,6 @@ let adminPollTimer = null;
 
 const statusLabels = {pending:"جديد",confirmed:"مؤكد",rejected:"مرفوض",cancelled:"ملغى",completed:"مكتمل"};
 const serviceLabels = {general:"علاج عام",cosmetic:"تجميل الأسنان",orthodontics:"تقويم الأسنان",restorative:"ترميم الأسنان",implants:"زراعة الأسنان",pediatric:"طب أسنان الأطفال",other:"خدمة أخرى"};
-const sourceLabels = {website:"الموقع الإلكتروني",phone:"الهاتف",whatsapp:"واتساب",walk_in:"حضور مباشر"};
 
 function localDateString(date=new Date()){
  const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
@@ -340,9 +339,9 @@ function updateStats(){
 }
 
 function renderInsights(){
- const weekly=$("weeklyChart"),statusRoot=$("statusChart"),serviceRoot=$("serviceChart"),sourceRoot=$("sourceChart");
- if(!weekly||!statusRoot||!serviceRoot||!sourceRoot)return;
- weekly.replaceChildren();statusRoot.replaceChildren();serviceRoot.replaceChildren();sourceRoot.replaceChildren();
+ const weekly=$("weeklyChart"),statusRoot=$("statusChart"),serviceRoot=$("serviceChart");
+ if(!weekly||!statusRoot||!serviceRoot)return;
+ weekly.replaceChildren();statusRoot.replaceChildren();serviceRoot.replaceChildren();
  const days=[];
  const today=new Date();
  for(let offset=6;offset>=0;offset--){
@@ -382,9 +381,6 @@ function renderInsights(){
  const serviceNames={general:"الفحص والوقاية",cosmetic:"تجميل الأسنان",orthodontics:"تقويم الأسنان",restorative:"ترميم الأسنان",implants:"زراعة الأسنان",pediatric:"أسنان الأطفال",other:"أخرى"};
  const serviceCounts=Object.entries(serviceNames).map(([key,label])=>({label,count:appointments.filter(a=>a.service_type===key).length})).filter(x=>x.count).sort((a,b)=>b.count-a.count).slice(0,5);
  addMetrics(serviceRoot,serviceCounts);
- const sourceNames={website:"الموقع الإلكتروني",phone:"الهاتف",whatsapp:"واتساب",walk_in:"حضور مباشر"};
- const sourceCounts=Object.entries(sourceNames).map(([key,label])=>({label,count:appointments.filter(a=>a.source===key).length})).filter(x=>x.count).sort((a,b)=>b.count-a.count);
- addMetrics(sourceRoot,sourceCounts);
  $("insightsUpdated").textContent="آخر تحديث: "+new Intl.DateTimeFormat((document.documentElement.lang||"ar")+"-DZ",{hour:"2-digit",minute:"2-digit"}).format(new Date());
 }
 function selectView(view){
@@ -414,7 +410,6 @@ function renderAppointments(){
   head.append(info,badge);card.append(head);
   const details=document.createElement("div");details.className="details";
   addDetail(details,"الخدمة",serviceLabels[item.service_type]||item.service_type);
-  addDetail(details,"المصدر",sourceLabels[item.source]||item.source);
   addDetail(details,"تاريخ الطلب",item.created_at);
   if(item.email)addDetail(details,"البريد الإلكتروني",item.email);
   card.append(details);
@@ -521,7 +516,7 @@ function buildReportData(from,to){
   newCount:rows.filter(x=>x.status==="pending").length,
   confirmedCount:rows.filter(x=>x.status==="confirmed").length,
   completedCount:rows.filter(x=>x.status==="completed").length,
-  byStatus:countBy("status"),byService:countBy("service_type"),bySource:countBy("source"),byDay
+  byStatus:countBy("status"),byService:countBy("service_type"),byDay
  };
 }
 function appendReportStat(container,label,value){
@@ -598,11 +593,9 @@ function renderReports(){
  const statusRows={};
  ["pending","confirmed","rejected","cancelled","completed"].forEach(key=>{statusRows[statusLabels[key]]=currentReportData.byStatus[key]||0;});
  const serviceRows={};Object.entries(serviceLabels).forEach(([key,label])=>{if(currentReportData.byService[key])serviceRows[label]=currentReportData.byService[key];});
- const sourceRows={};Object.entries(sourceLabels).forEach(([key,label])=>{if(currentReportData.bySource[key])sourceRows[label]=currentReportData.bySource[key];});
  const dayRows={};Object.keys(currentReportData.byDay).sort().forEach(day=>{dayRows[formatDate(day)]=currentReportData.byDay[day];});
  appendReportGroup(groups,"الطلبات حسب الحالة",statusRows);
  appendReportGroup(groups,"الطلبات حسب الخدمة",serviceRows);
- appendReportGroup(groups,"مصادر الطلبات",sourceRows);
  appendReportGroup(groups,"الطلبات حسب اليوم",dayRows);
  root.append(groups);
  if(exportButton)exportButton.disabled=false;
@@ -621,7 +614,6 @@ function exportReportsCsv(){
   [tr("ملخص"),tr("الطلبات المؤكدة"),d.confirmedCount],[tr("ملخص"),tr("الطلبات المكتملة"),d.completedCount],
   ...Object.entries(d.byStatus).map(([key,value])=>[tr("الطلبات حسب الحالة"),tr(statusLabels[key]||key),value]),
   ...Object.entries(d.byService).map(([key,value])=>[tr("الطلبات حسب الخدمة"),tr(serviceLabels[key]||key),value]),
-  ...Object.entries(d.bySource).map(([key,value])=>[tr("مصادر الطلبات"),tr(sourceLabels[key]||key),value]),
   ...Object.entries(d.byDay).sort(([x],[y])=>x.localeCompare(y)).map(([key,value])=>[tr("الطلبات حسب اليوم"),key,value])];
  const csv="\uFEFF"+rows.map(row=>row.map(csvReportCell).join(",")).join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),link=document.createElement("a");
@@ -685,8 +677,8 @@ async function restoreSession(){
 }
 restoreSession();
 </script>
-<script src="admin-setup.js?v=20261201-nova-final-reports-1"></script>
-<script src="admin-preferences.js?v=20261201-nova-final-reports-1"></script>
-<script src="admin-prototype.js?v=20261201-nova-final-reports-1"></script>
+<script src="admin-setup.js?v=20261202-nova-admin-source-cleanup-1"></script>
+<script src="admin-preferences.js?v=20261202-nova-admin-source-cleanup-1"></script>
+<script src="admin-prototype.js?v=20261202-nova-admin-source-cleanup-1"></script>
 </body>
 </html>
