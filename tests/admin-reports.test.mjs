@@ -79,14 +79,14 @@ test("request source is not included in the live admin appointment response", ()
   assert.doesNotMatch(admin, /addDetail\(details,\s*["']المصدر/);
 });
 
-test("contact page includes the responsive Google Maps sample without removed labels", () => {
+test("contact page avoids a false clinic pin and uses an accessible demo location preview", () => {
   assert.match(contact, /contact-map-section/);
-  assert.match(contact, /google\.com\/maps\?q=36\.7456417/);
-  assert.doesNotMatch(contact, /36\.7456°|موقع توضيحي في قلب الجزائر العاصمة|تنبيه: مقام الشهيد موقع تجريبي/);
-  assert.match(contact, /target="_blank" rel="noopener noreferrer"/);
-  assert.match(siteScript, /mapSectionTitle:"موقع توضيحي"/);
-  assert.doesNotMatch(siteScript, /mapDemoDisclaimer|mapCoordinate|36\.7456/);
-  assert.match(styles, /\.contact-map-frame iframe/);
+  assert.match(contact, /location-preview/);
+  assert.match(contact, /data-i18n-aria-label="mapPreviewAlt"/);
+  assert.doesNotMatch(contact, /google\.com\/maps|36\.7456417|مقام الشهيد/);
+  assert.match(siteScript, /mapSectionTitle:"تحديد الموقع النهائي"/);
+  assert.match(siteScript, /mapPreviewAlt:/);
+  assert.match(styles, /\.location-preview-center/);
 });
 
 console.log(`\n${passed} admin reporting checks passed.`);

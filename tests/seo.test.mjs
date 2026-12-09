@@ -3,4 +3,10 @@ const env = { DB: makeDB("../migrations"), ASSETS: { fetch: async () => new Resp
 const get = async (p) => { const r = await worker.fetch(new Request("https://clinic.example" + p), env, {}); return [r, await r.text()]; };
 let [r, t] = await get("/robots.txt"); assert.equal(r.status, 200); assert.match(t, /Disallow: \/admin/); assert.match(t, /Sitemap: https:\/\/clinic\.example\/sitemap\.xml/);
 [r, t] = await get("/sitemap.xml"); assert.equal(r.status, 200); assert.match(t, /<loc>https:\/\/clinic\.example\/contact\.html<\/loc>/); assert.ok(!/admin|manage/.test(t));
-console.log("ok   robots.txt + sitemap.xml generated from request origin, exclude admin/manage");
+const previewRobots = await worker.fetch(new Request("https://dental.idirx.workers.dev/robots.txt"), env, {});
+const previewRobotsText = await previewRobots.text();
+assert.doesNotMatch(previewRobotsText, /Sitemap:/);
+const previewSitemap = await worker.fetch(new Request("https://dental.idirx.workers.dev/sitemap.xml"), env, {});
+const previewSitemapText = await previewSitemap.text();
+assert.doesNotMatch(previewSitemapText, /<url>/);
+console.log("ok   robots.txt + sitemap.xml are origin-aware, exclude admin/manage, and omit demo workers.dev host");

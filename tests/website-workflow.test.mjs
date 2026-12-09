@@ -152,7 +152,7 @@ await test("booking cooldown progresses from 60 to 120 seconds without exposing 
   assert.ok(widget.includes('errRate: "Too many attempts. Please wait before trying again."'));
   assert.doesNotMatch(script + widget, /(?:formRateLimited|errRate):[^,}]*?(?:60\s*(?:seconds|secondes|ثانية)|(?:one|une) minute|دقيقة)/i);
   const contact = fs.readFileSync("../contact.html", "utf8");
-  assert.match(contact, /script\.js\?v=20261202-nova-contact-map-1/);
+  assert.match(contact, /script\.js\?v=20261209-nova-demo-polish-1/);
 });
 
 await test("old live-slot and medical-record routes are not exposed", async () => {
