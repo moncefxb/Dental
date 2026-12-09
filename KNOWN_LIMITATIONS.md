@@ -14,3 +14,12 @@
 ## النشر
 لم يتم تنفيذ نشر مباشر. اختبر على Cloudflare Preview أولاً، وتحقق من مخطط D1 الحي قبل تطبيق أي migrations. لا تطبق `0001_baseline_reconstructed.sql` على قاعدة حية قبل مقارنة المخطط الحالي؛ فهو إعادة بناء استدلالية للمخطط الأساسي.
 
+
+
+## Demo presentation and search visibility
+- Public pages currently include `noindex,nofollow`; remove this before the approved production launch. The `workers.dev` preview host is omitted from the sitemap.
+- The contact map is a visual placeholder and does not contain real coordinates or a clinic pin.
+- Clinic photography is reference imagery only. Team profiles, clinic address, phone details, and opening hours remain pending approved source data.
+- The public request form sends an initial request; it does not reserve or confirm a time slot. Visitors are told that the clinic must contact them to confirm.
+- Do not enter sensitive medical details in the free-text note field. A formal privacy notice and retention policy still need clinic/legal approval.
+- `npm test` is the active test suite. `npm run test:legacy` contains archived tests for retired patient, staffing, scheduling, and appointment-token endpoints and is expected to fail against the current reduced API scope.
