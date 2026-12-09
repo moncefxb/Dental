@@ -65,10 +65,14 @@ export default {
 
       // SEO: generated from the request origin so it is correct on any domain
       if (path === "/robots.txt" && method === "GET") {
-        return new Response(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /manage.html\n\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+        const isDemoHost = url.hostname.endsWith(".workers.dev");
+        const sitemapLine = isDemoHost ? "" : `\nSitemap: ${url.origin}/sitemap.xml`;
+        return new Response(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /manage.html${sitemapLine}\n`, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
       }
       if (path === "/sitemap.xml" && method === "GET") {
-        const pages = ["/", "/services.html", "/team.html", "/studio.html", "/contact.html"];
+        // Demo workers.dev hosts are intentionally omitted from the search sitemap.
+        const isDemoHost = url.hostname.endsWith(".workers.dev");
+        const pages = isDemoHost ? [] : ["/", "/services.html", "/team.html", "/studio.html", "/contact.html"];
         return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `  <url><loc>${url.origin}${p}</loc></url>`).join("\n")}\n</urlset>\n`, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
       }
 
